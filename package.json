@@ -18,6 +18,7 @@
     "focus-trap-react": "^10.2.3",
     "formik": "^2.4.5",
     "jalaliday": "^2.3.0",
+    "kitty": "git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^6.30.6",
