@@ -8,6 +8,9 @@ export default defineConfig({
         open: '/',
         // https:true
     },
+    resolve: {
+        dedupe: ['react', 'react-dom'],
+    },
     esbuild: {
         supported: {
             'top-level-await': true

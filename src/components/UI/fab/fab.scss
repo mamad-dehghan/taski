@@ -1,5 +1,5 @@
-@use "src/providers/theme/palette";
-@use "src/providers/theme/elevation";
+@use "../../../providers/theme/palette";
+@use "../../../providers/theme/elevation";
 
 .fab {
   display: flex;

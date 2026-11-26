@@ -53,7 +53,7 @@ export const Button = (
                 fill === 'tonal' && 'button--tonal',
                 round && 'button-round',
                 dataFocused && 'element-focused',
-                icon && {
+                Boolean(icon) && {
                     'button-with-icon': true,
                     'button-with-icon-at-start': iconSide === 'start',
                     'button-with-icon-at-end': iconSide === "end"

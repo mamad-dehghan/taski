@@ -88,9 +88,9 @@ export const Input = React.memo(React.forwardRef<HTMLInputElement, inputT>((
                     'input',
                     "input--outline",
                     fullWidth && "full-width",
-                    (iconStart || iconEnd) && "with-icon",
-                    iconStart && "input--with-start-icon",
-                    iconEnd && "input--with-end-icon",
+                    Boolean(iconStart || iconEnd) && "with-icon",
+                    Boolean(iconStart) && "input--with-start-icon",
+                    Boolean(iconEnd) && "input--with-end-icon",
                 )}
                 {...others}
             />

@@ -54,7 +54,7 @@ export const TooltipProvider = ({children}: props) => {
                 {
                     <span key={tooltip?.id} ref={ref} className={classNames(
                         "tooltip-simulator",
-                        (typeof tooltip?.content) !== (undefined || "string") && "rich"
+                        (typeof tooltip?.content) !== "string" && "rich"
                     )}>{tooltip?.content}</span>
                 }
                 {
@@ -68,7 +68,7 @@ export const TooltipProvider = ({children}: props) => {
                                 setTooltip(undefined);
                             }} style={{
                             ...xOy,
-                            ...((typeof tooltip?.content) !== (undefined || "string") ? {
+                            ...((typeof tooltip?.content) !== "string" ? {
                                 paddingTop: xOy?.top ? "8px" : 0,
                                 paddingBottom: xOy?.bottom ? "8px" : 0,
                                 transform: `translateY(${xOy?.top ? "-8px" : "8px"})`
@@ -78,7 +78,7 @@ export const TooltipProvider = ({children}: props) => {
                         }}
                             className={classNames(
                                 "tooltip1",
-                                (typeof tooltip?.content) !== (undefined || "string") && "rich"
+                                (typeof tooltip?.content) !== "string" && "rich"
                             )}>{tooltip?.content}</span>
                         : <></>
                 }
