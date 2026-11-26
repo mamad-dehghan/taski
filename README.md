@@ -2,7 +2,7 @@
 
 An offline-first **todo / calendar** app. Everything — profile, categories and tasks — lives in **IndexedDB**, so there is no backend, no account and no network needed after the first load. The visible calendar is Persian (Jalali), while URLs stay Gregorian.
 
-> **Refactor in progress.** The app is being migrated to the stack below, including the [kitty design system](https://github.com/mamad-dehghan/kitty). Migration details live in [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
+> **Refactor in progress.** The app is being migrated to the stack below, including the [kitty design system](https://github.com/mamad-dehghan/kitty) consumed as a pinned `git+` dependency (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`, v0.2.0). Migration details live in [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
 
 ## Features
 
@@ -45,13 +45,12 @@ bun run build     # vite build (does not type-check)
 bun run preview
 ```
 
-Type-checking is separate:
+Type-checking and tests:
 
 ```bash
-bunx tsc --noEmit -p tsconfig.json
+bun run typecheck   # tsc --noEmit
+bun test
 ```
-
-> `npx tsc` resolves a different `tsc` package here, so use `bunx`.
 
 ## Routes
 

@@ -2,13 +2,12 @@
 
 Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend or API — `/login` only writes a local profile.
 
-> **Migration in progress.** The target is React 19 + kitty (pinned `git+https`), wouter, zustand, Dexie schema v2 and a responsive AppShell. The current code is still React 18 + react-router-dom with the in-repo UI copy. Read `docs/REFACTOR_PLAN.md` before touching routes, storage, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
+> **Migration in progress.** Phase 0 is complete: React 19, Vite 6, TypeScript 5.9 and kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`) are installed. The app still uses react-router-dom, the in-repo UI copy and Dexie schema v1. Read `docs/REFACTOR_PLAN.md` before touching routes, storage, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
 
 ## Refactor status
 
-- **Blocked on:** pushing kitty's 5 local commits and pinning the full SHA in `package.json`.
-- **Phase 0:** React 19 + Vite 6 + TypeScript, kitty `git+` pin, `typecheck`/`test` scripts, React dedupe.
-- **Phase 1:** Dexie schema v2, range queries + day grouping, profile upsert, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
+- **Phase 0 — done:** React 19, Vite 6, TypeScript 5.9, `vite-plugin-pwa` 0.21, React dedupe, kitty v0.2.0 pinned, `typecheck`/`test` scripts.
+- **Next — Phase 1:** Dexie schema v2, range queries + day grouping, profile upsert, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
 - **Phase 2:** kitty providers and component swaps, delete the in-repo copies, migrate SCSS imports to `kitty/scss/*`, remove the `/app` demo.
 - **Phase 3:** wouter routing, zustand stores (preferences, task dialog, active panel), 3-tier responsive AppShell (rail on desktop/tablet, bottom nav + overlay panels on phone).
 - **Phase 4:** ACell grid refactor — one range query, straight month-cell counts, split month vs day/week, apply the same pattern to ScheduleView, DatePicker badges and SearchBar.
@@ -24,9 +23,9 @@ Run from `packages/taski` unless noted.
 - Install: `bun install` in this package. Each package owns its `bun.lock`; there is no root workspace, so don't install from `C:\Code\root`. Use Bun only — never run `npm install` here (it previously modified the linked kitty checkout). Do not add yarn/npm lockfiles.
 - Dev server: `bun run dev` — Vite on port **9119**, opens `/` (the app redirects to today's day view).
 - Build: `bun run build` — this only runs `vite build`; it does **not** type-check.
-- Typecheck: `bunx tsc --noEmit -p tsconfig.json`. `npx tsc` resolves the wrong "tsc" package here.
-- Current typecheck baseline fails on modern `@types/node` syntax because TypeScript 4.9 is too old. Phase 0 upgrades TypeScript; don't treat this as a feature regression.
-- There is no test runner or lint script yet. Phase 0 adds `bun test` + `fake-indexeddb`. Don't invent `npm test`/`npm run lint`; the root `eslint.config.txt` is not wired up for this package.
+- Typecheck: `bun run typecheck` (`tsc --noEmit`). It is clean as of Phase 0.
+- Tests: `bun test` (Bun's runner; a smoke test lives in `tests/`).
+- There is no lint script yet. Don't invent `npm test`/`npm run lint`; the root `eslint.config.txt` is not wired up for this package.
 
 ## App structure
 
@@ -61,7 +60,7 @@ Run from `packages/taski` unless noted.
 
 ## Kitty dependency
 
-- Target: `"kitty": "git+https://github.com/mamad-dehghan/kitty.git#<commit-sha>"`. It is not wired yet; wait for the kitty push and then pin the full SHA.
+- Pinned: `"kitty": "git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122"` (v0.2.0). Bump deliberately; never point at a branch.
 - kitty is installed as a copy in `node_modules`; this package must never modify `../kitty`.
 - Use Bun only. Never run `npm install` here.
 - Keep `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.

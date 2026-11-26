@@ -15,10 +15,11 @@ Read first:
 
 ## Migration status
 
-The repo is mid-refactor. Check `package.json` before assuming:
+Phase 0 is complete: React 19, Vite 6, TypeScript 5.9 and kitty **v0.2.0** (`git+…#8b2b8d7`) are installed, with `typecheck`/`test` scripts. The app still uses react-router-dom, the in-repo `src/components/UI/*` copy and Dexie schema v1.
 
-- **Current code:** React 18, react-router-dom, in-repo `src/components/UI/*`, Dexie schema v1, theme in `profile.preference`, top-level await in `ThemeProvider`.
-- **Target:** React 19, kitty via pinned `git+https` commit, wouter, zustand (UI/preferences only), Dexie schema v2, responsive AppShell, theme hues in `localStorage`.
+Target for the remaining phases:
+
+- kitty providers/components replace the in-repo copies, wouter replaces react-router-dom, zustand for UI/preferences, Dexie schema v2, responsive AppShell.
 
 Do not half-migrate: if a change touches a target area, either finish that slice or follow the plan phase.
 
@@ -31,13 +32,11 @@ bun install
 bun run dev        # Vite :9119, opens /
 bun run build      # vite build only, no typecheck
 bun run preview
-bunx tsc --noEmit -p tsconfig.json
-bun test           # added in Phase 0
+bun run typecheck  # tsc --noEmit (clean)
+bun test           # Bun test runner, tests/ directory
 ```
 
 - Use **Bun only**. Never run `npm install` here; it previously modified the linked kitty checkout.
-- `npx tsc` resolves the wrong package; use `bunx`.
-- The current typecheck baseline fails because TS 4.9 cannot parse modern `@types/node`. Phase 0 fixes this; don't treat it as a feature regression.
 - There is no lint script wired up.
 
 ## Source map
@@ -79,7 +78,7 @@ bun test           # added in Phase 0
 ## kitty rules
 
 - kitty is a React 19 design system consumed as a pinned git commit:
-  `git+https://github.com/mamad-dehghan/kitty.git#<sha>`.
+  `git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122` (v0.2.0).
 - Do not edit `../kitty` from this repo. Request changes in kitty, push, then bump the pin.
 - Never run `npm install`; Bun installs a copy into `node_modules`.
 - Keep `resolve.dedupe: ["react", "react-dom"]`.
@@ -123,7 +122,7 @@ bun test           # added in Phase 0
 ## Verification
 
 - `bun run build` succeeds.
-- `bun run typecheck` is 0 (after Phase 0/kitty pin).
+- `bun run typecheck` is 0.
 - `bun test` covers storage/date changes.
 - Manual matrix: 4 views × Jalali/Gregorian × light/dark × add/edit/delete/all-day/multi-day × phone/tablet/desktop.
 - Update README/AGENTS/plan when behavior or public structure changes.

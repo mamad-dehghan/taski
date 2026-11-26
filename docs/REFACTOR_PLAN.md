@@ -1,6 +1,6 @@
 # Taski refactor plan
 
-Status: **preparing** — documentation only. Package upgrades and code changes start after the kitty commits are pushed to GitHub.
+Status: **Phase 0 complete** — React 19, Vite 6, TypeScript 5.9, `vite-plugin-pwa` 0.21, kitty v0.2.0 pinned, `typecheck`/`test` scripts. Next: Phase 1 storage hardening.
 
 Decisions locked:
 
@@ -16,19 +16,13 @@ Decisions locked:
 
 kitty repo: `https://github.com/mamad-dehghan/kitty.git`
 
-Required kitty state (already committed locally, **5 commits ahead of `origin/main`**):
+Pinned in `package.json`:
 
-- `f560ef8` — clean `tsc` + export `useTheme`.
-- Earlier commits: Toast API, NavBar rail action, TabBar scroll modes.
+```
+git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122
+```
 
-Steps before taski work:
-
-1. Push kitty `main` to GitHub.
-2. Pin the full commit SHA in taski:
-   ```json
-   { "dependencies": { "kitty": "git+https://github.com/mamad-dehghan/kitty.git#<sha>" } }
-   ```
-3. `bun install`, commit `package.json` + `bun.lock`.
+That commit is kitty **v0.2.0** and includes the clean `tsc` + `useTheme` export changes. Bump it deliberately when kitty changes; never point at a branch.
 
 Rules:
 
@@ -40,18 +34,19 @@ Rules:
 
 ## Phase 0 — toolchain baseline
 
-Goal: a modern, reproducible build before any feature work.
+Status: **done**.
 
-- [ ] Add kitty as pinned `git+https` dependency.
-- [ ] React 19 + `react-dom` 19 + `@types/react*` 19.
-- [ ] Vite 6 + `@vitejs/plugin-react-swc` 3.8 + compatible `vite-plugin-pwa`.
-- [ ] TypeScript 5.9+ (or kitty's 7.x line); `moduleResolution: "Bundler"`.
-- [ ] `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.
-- [ ] Add scripts: `typecheck` and `test` (`bun test`).
-- [ ] Remove `@types/node` parse failure. Current baseline fails because TS 4.9 cannot parse modern `@types/node`; the old "3 known errors" note in AGENTS.md is outdated.
-- [ ] Keep the app working on the old UI; only the toolchain changes in this phase.
+- [x] Add kitty as a pinned `git+https` dependency (v0.2.0, `8b2b8d7`).
+- [x] React 19 + `react-dom` 19 + `@types/react*` 19.
+- [x] Vite 6 + `@vitejs/plugin-react-swc` 4.3 + `vite-plugin-pwa` 0.21.
+- [x] TypeScript 5.9 + `moduleResolution: "Bundler"`.
+- [x] `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.
+- [x] Scripts: `typecheck` and `test` (`bun test`); smoke test in `tests/`.
+- [x] Removed the `@types/node` parse failure via the TypeScript upgrade.
+- [x] App still works on the old UI; only toolchain and compatibility fixes changed.
+- [x] Fixed React 19 `ReactNode`/className issues and Vite 6 Sass import paths surfaced by the upgrade.
 
-Acceptance: `bun run dev`, `bun run build`, `bun test` (even if empty), and `bun run typecheck` behave predictably. Kitty typecheck is already clean at `f560ef8`.
+Acceptance met: `bun run typecheck` = 0 errors, `bun run build` succeeds, `bun test` passes, dev smoke test covered day view, settings and task dialog with no console errors. Kitty typecheck is clean at v0.2.0.
 
 ## Phase 1 — storage hardening
 
@@ -302,9 +297,9 @@ QA matrix: 4 views × Jalali/Gregorian dates × light/dark × add/edit/delete/al
 
 ## Risks / open items
 
-- Kitty must be pushed before the `git+` pin can include `useTheme` and clean types.
+- Kitty is pinned at v0.2.0; bumping requires a kitty push + reinstall in taski.
 - Git install needs network on a clean install; use the tarball fallback if offline installs are mandatory.
-- React 19 upgrade can surface peer issues in formik/dexie-react-hooks; verify early in Phase 0.
+- React 19 upgrade verified in Phase 0 (build, typecheck, runtime smoke); watch formik/dexie-react-hooks peer issues as the UI migrates.
 - IndexedDB migration must be tested against a real v1 database, not only a fresh one.
 - kitty `Modal` uses `document.startViewTransition`; keep a fallback for unsupported browsers.
-- The current app has no test runner; Phase 0 adds it before storage changes.
+- `bun test` exists; storage tests start in Phase 1.
