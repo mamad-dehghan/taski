@@ -2,7 +2,9 @@ import React, {ButtonHTMLAttributes, useCallback, useContext, useEffect, useMemo
 import classNames from "classnames";
 import {useMonthDet, useMonthObject} from "../../utils/calendar/month";
 import dayjs, {Dayjs} from "dayjs";
-import {readDayTasksCountFromDatabase} from "../../utils/database/task";
+import {useLiveQuery} from "dexie-react-hooks";
+import {readTasksForDays, taskDayKey} from "../../utils/database/task";
+import {TaskModel} from "../../utils/dataModels/task";
 import {colorOptions, fillOptions} from "../../providers/theme/types";
 import {CaretLeft, CaretRight} from "@phosphor-icons/react";
 import {IconButton} from "../UI/iconButton/IconButton";
@@ -297,15 +299,13 @@ const useRange = ({onChange, multiSelect, initial}: rangeProps) => {
 }
 
 const useBadge = (dayList: Dayjs[]) => {
-    const [badges, setBadges] = useState<boolean[]>(Array.from({length: dayList.length}).fill(false) as boolean[])
+    const tasksByDay = useLiveQuery(
+        () => dayList.length
+            ? readTasksForDays(dayList.map(item => item.toDate()))
+            : Promise.resolve(new Map<string, TaskModel[]>()),
+        [dayList],
+        new Map<string, TaskModel[]>()
+    )
 
-    useEffect(() => {
-        if (dayList.length) {
-            Promise.all(
-                dayList.map((item) => readDayTasksCountFromDatabase(item.toDate()))
-            ).then(res => setBadges(res.map(Boolean)));
-        }
-    }, [dayList]);
-
-    return (badges)
+    return dayList.map(item => (tasksByDay?.get(taskDayKey(item.toDate()))?.length ?? 0) > 0)
 }

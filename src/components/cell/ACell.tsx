@@ -19,8 +19,7 @@ import {Button} from "../UI/button/Button";
 import {fillOptions} from "../../providers/theme/types";
 import {TaskModel} from "../../utils/dataModels/task";
 import dayjs, {Dayjs} from "dayjs";
-import {convertToTaskModel, readDayTasksFromDatabase} from "../../utils/database/task";
-import {useLiveQuery} from "dexie-react-hooks";
+import {readTasksForDays, taskDayKey} from "../../utils/database/task";import {useLiveQuery} from "dexie-react-hooks";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import {TaskDialogHandle, TaskDialogHost} from "../dialogs/TaskDialogHost";
 import {Tooltip} from "../UI/tooltip/Tooltip";
@@ -57,11 +56,12 @@ export const ACell = ({theDay, showModel}: props) => {
                 return monthObject
         }
     }, [showModel, dayModel, weekObject, monthObject])
-    const [dayTask, setDayTask] = useState<TaskModel[][]>(Array.from({length: daysList.length}).fill([]) as [][])
-
-    useLiveQuery(() => Promise.all(
-        daysList.map(item => readDayTasksFromDatabase(item.toDate()))
-    ).then(res => setDayTask(res.map(i => i.map(convertToTaskModel)) as TaskModel[][])), [daysList], [])
+    const tasksByDay = useLiveQuery(
+        () => readTasksForDays(daysList.map(item => item.toDate())),
+        [daysList],
+        new Map<string, TaskModel[]>()
+    ) ?? new Map<string, TaskModel[]>()
+    const tasksForDay = (day: Dayjs) => tasksByDay.get(taskDayKey(day.toDate())) ?? []
 
     const headerDays = useMemo(() => {
         switch (showModel) {
@@ -105,7 +105,7 @@ export const ACell = ({theDay, showModel}: props) => {
                                     (showModel === CalendarShowModel.day || showModel === CalendarShowModel.week) ?
                                         <div className="calendar-table--top--cell--day-task-wrapper">
                                             {
-                                                dayTask[i].filter(task => task.isAllDay).map(task =>
+                                                tasksForDay(daysList[i]).filter(task => task.isAllDay).map(task =>
                                                     <SingleTodo
                                                         key={task.id}
                                                         task={task}
@@ -136,9 +136,9 @@ export const ACell = ({theDay, showModel}: props) => {
                 </div>
                 <div className="calendar-table--days">
                     {
-                        daysList.map((item, index) => (
+                        daysList.map((item) => (
                             <OneDay key={item.toJSON()}
-                                    tasks={dayTask[index]}
+                                    tasks={tasksForDay(item)}
                                     view={showModel}
                                     day={item}
                                     thisMonth={true}

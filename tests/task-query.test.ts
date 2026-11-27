@@ -68,6 +68,14 @@ describe("task range queries", () => {
         expect(byDay.get(taskDayKey(at(10, 0)))?.map(task => task.title)).toEqual(["multi-day"]);
         expect(byDay.get(taskDayKey(at(11, 0)))?.map(task => task.title)).toEqual(["multi-day"]);
     });
+
+    it("keeps days with no tasks as empty entries", async () => {
+        const database = makeDb();
+
+        const byDay = await readTasksForDays([at(10, 0), at(12, 0)], database);
+
+        expect(byDay.get(taskDayKey(at(12, 0)))).toEqual([]);
+    });
 });
 
 describe("task conflicts", () => {

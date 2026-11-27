@@ -6,11 +6,11 @@ import {useLiveQuery} from "dexie-react-hooks";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import {useMonthObject} from "../../utils/calendar/month";
 import {
-    convertToTaskModel,
-    readDayTasksFromDatabase,
+    readTasksForDays,
+    taskDayKey,
     updateTaskDoneInDatabase
 } from "../../utils/database/task";
-import {DexieTaskModel, TaskModel} from "../../utils/dataModels/task";
+import {TaskModel} from "../../utils/dataModels/task";
 import {readCategoryById} from "../../utils/database/category";
 import {Checkbox} from "../UI/checkBox/CheckBox";
 import {TaskDialogHandle, TaskDialogHost} from "../dialogs/TaskDialogHost";
@@ -23,11 +23,6 @@ type dayWithTasks = {
     day: Dayjs,
     tasks: TaskModel[],
 }
-
-const toTaskModel = (task: Omit<DexieTaskModel, "id">): TaskModel => ({
-    ...convertToTaskModel(task),
-    id: (task as DexieTaskModel).id,
-})
 
 const sortTasks = (tasks: TaskModel[]): TaskModel[] =>
     [...tasks].sort((a, b) => {
@@ -56,12 +51,10 @@ export const ScheduleView = () => {
 
     const daysWithTasks = useLiveQuery<dayWithTasks[], dayWithTasks[]>(
         async () => {
-            const allTasks = await Promise.all(
-                days.map(item => readDayTasksFromDatabase(item.toDate()))
-            )
-            return days.map((item, index) => ({
+            const tasksByDay = await readTasksForDays(days.map(item => item.toDate()))
+            return days.map(item => ({
                 day: item,
-                tasks: sortTasks(allTasks[index].map(toTaskModel)),
+                tasks: sortTasks(tasksByDay.get(taskDayKey(item.toDate())) ?? []),
             }))
         },
         [days],
