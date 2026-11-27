@@ -1,6 +1,7 @@
 import React, {ReactNode, useCallback, useState} from 'react';
+import {createPortal} from "react-dom";
 import {PopupContext, PopupType} from "./popupContext";
-import {AppLayer} from "../appLayer/appLayer";
+import {AppLayer} from "kitty";
 import {SinglePopup} from "./SinglePopup";
 import "./popupProvider.scss"
 
@@ -74,6 +75,7 @@ export const PopupProvider = ({children}: props) => {
             return []
         })
     }, [])
+    const target = typeof document !== "undefined" ? document.getElementById("theme-provider") : null;
     return (
         <PopupContext.Provider value={{
             showPopup,
@@ -82,30 +84,36 @@ export const PopupProvider = ({children}: props) => {
             menuIsOpen
         }}>
             {children}
-            <AppLayer
-                className="menu-section"
-                onClick={clearAll}
-            >
-                {
-                    menus.map((item) =>
-                        <AppLayer
-                            key={item.id + "out"}
-                            className="menu-section"
-                            onClick={(event) => {
-                                event.stopPropagation()
-                                console.log("close in layer", item.id)
-                                hidePopup(item.id)
-                            }}>
-                            <SinglePopup
-                                hidePopup={hidePopup}
-                                popup={item}
-                                margins={item.margins}
-                                // hasParent={index > 0}
-                                position={item.position} />
-                        </AppLayer>
-                    )
-                }
-            </AppLayer>
+            {target && menus.length > 0
+                ? createPortal(
+                    <AppLayer
+                        className="menu-section"
+                        blockBottomLayers
+                        closeOnEscape
+                        onClose={clearAll}
+                        onClick={clearAll}
+                    >
+                        {
+                            menus.map((item) =>
+                                <div
+                                    key={item.id + "out"}
+                                    className="menu-section"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        hidePopup(item.id)
+                                    }}>
+                                    <SinglePopup
+                                        hidePopup={hidePopup}
+                                        popup={item}
+                                        margins={item.margins}
+                                        position={item.position} />
+                                </div>
+                            )
+                        }
+                    </AppLayer>,
+                    target
+                )
+                : null}
         </PopupContext.Provider>
     );
 };
