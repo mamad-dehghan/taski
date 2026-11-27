@@ -320,7 +320,7 @@
 
 
         .content {
-          & > .tooltip-wrapper {
+          & > .inside-of-content {
             cursor: pointer;
             //background-color: var(--category-color, red);
             //padding-block: 4px;
@@ -333,7 +333,7 @@
             overflow: hidden;
 
             //padding: 2px;
-            .inside-of-content {
+            & {
               color: hsl(var(--on-primary-container));
               @include elevation.elevation-2();
               @include palette.state-layer(var(--on-primary-container));
@@ -436,7 +436,7 @@
           display: contents;
 
           .content {
-            & > .tooltip-wrapper {
+            & > .inside-of-content {
               cursor: pointer;
               //background-color: var(--category-color, red);
               //padding-block: 4px;
@@ -449,7 +449,7 @@
               overflow: hidden;
 
               //padding: 2px;
-              .inside-of-content {
+              & {
                 color: hsl(var(--on-primary-container));
                 @include elevation.elevation-2();
                 @include palette.state-layer(var(--on-primary-container));
