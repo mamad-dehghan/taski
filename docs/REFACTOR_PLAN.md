@@ -192,6 +192,14 @@ Kept:
 
 Acceptance met: all four views, task dialogs, settings, dark mode, hue changes, menus, tooltips, date/time popovers and search work on kitty; `typecheck` 0; build and runtime smoke clean.
 
+### Review fixes after Phase 2
+
+- Task card markup/styles now target the kitty Tooltip child instead of the removed `.tooltip-wrapper`.
+- Date selection uses Gregorian `mergeDate` / `mergeTime` helpers; the picker shows 24-hour `HH:mm`; TimePicker uses 00–23 with no AM/PM buttons.
+- Date picker month/year controls use compact native selects inside a small `GroupButton`; popup content stays inside `CalendarProvider`; the popup z-index conflict is removed.
+- Task dialogs reset the edit form on open, use kitty labels, full-width action buttons and consistent `Cancel`/`Create`/`Update` strings.
+- The add FAB uses tertiary color; active Phosphor imports use the current `*Icon` names.
+
 ## Phase 3 — wouter + zustand + responsive shell
 
 ### Wouter
@@ -294,7 +302,7 @@ Acceptance: month counts match the data, multi-day tasks visible on every day, n
 
 ## Phase 5 — stabilize and cleanup
 
-- Fix `DateAndTimePicker` Jalali/Gregorian mix (verified: picking 21 Ordibehesht 1403 produced a Date in year 1403 AD). Add a regression test.
+- ~~Fix `DateAndTimePicker` Jalali/Gregorian mix~~ — fixed in review; `mergeDate`/`mergeTime` are covered by tests.
 - Normalize all-day tasks: start-of-day/end-of-day, hide time sections, require `end > start`.
 - Validate `:day` URLs; reject invalid dates.
 - Remove 88 `console.log`s, commented blocks and dead files.

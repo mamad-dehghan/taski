@@ -12,7 +12,7 @@ Taski is an offline-first todo/calendar SPA with **all user data in browser Inde
 - **Phase 2 — done:** kitty providers and controls, kitty SCSS, theme persistence, AppLayer popup, old UI removed, `/app` demo removed.
 - **Next — Phase 3:** wouter routing, zustand stores (preferences, task dialog, active panel), 3-tier responsive AppShell (rail on desktop/tablet, bottom nav + overlay panels on phone).
 - **Phase 4:** ACell grid refactor — straight month-cell counts, split month vs day/week, apply the same pattern to ScheduleView, DatePicker badges and SearchBar.
-- **Phase 5:** fix the Jalali/Gregorian picker bug, all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
+- **Phase 5:** all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
 - **Feature roadmap:** P1 data safety (export/import, undo, recurring, category CRUD, search), P2 reminders/PWA, P3 calendar polish/i18n, P4a events/ICS, P4b sync/account. Details in `docs/REFACTOR_PLAN.md`.
 
 Locked decisions: harden IndexedDB broadly; conflicts are per category; theme hues in `localStorage` and dark mode in the kitty cookie; kitty is a pinned `git+https` snapshot; keep the custom rail/logo but make it responsive; wouter owns URL state; zustand only for UI/preferences; replace every component kitty already exports.
@@ -62,6 +62,9 @@ Run from `packages/taski` unless noted.
 - The displayed calendar is Jalali/Persian: `isJalali = true` in `providers/calendarContext/CalendarProvider.tsx`, and `main.tsx` extends dayjs with `jalaliday`. Use the context's `dayjsLocal(dayjs(...))` for display/formatting.
 - URL date params are always Gregorian. When navigating or building links, format with `.calendar("gregory").locale("en").format("YYYY-MM-DD")` (see `providers/layout/app_header.tsx`). Formatting a localized dayjs directly into a URL produces wrong routes.
 - `TaskModel` uses real `Date` objects; only the Dexie model uses numbers.
+- Date selection uses `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; never copy Jalali year/month/date onto a Gregorian `dayjs`. Format times as 24-hour `HH:mm`.
+- The date picker month/year controls are native `<select>` elements inside a small `GroupButton`; don't replace them with kitty `Select` (its `min-width: 10rem` overflows the picker).
+- Import Phosphor icons whose names end in `Icon` (`PlusCircleIcon`, not `PlusCircle`); the old aliases are deprecated.
 
 ## Kitty dependency
 
