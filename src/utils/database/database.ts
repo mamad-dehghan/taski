@@ -73,6 +73,27 @@ export class TodoDB extends Dexie {
 
 export const db = new TodoDB();
 
+export const STORAGE_EVENT = "taski:storage";
+
+export type StorageEventDetail = {
+    type: "versionchange" | "blocked" | "error";
+    error?: unknown;
+}
+
+export const notifyStorage = (detail: StorageEventDetail): void => {
+    if (typeof window !== "undefined")
+        window.dispatchEvent(new CustomEvent<StorageEventDetail>(STORAGE_EVENT, {detail}));
+}
+
+db.on("versionchange", () => {
+    db.close();
+    notifyStorage({type: "versionchange"});
+});
+db.on("blocked", () => notifyStorage({type: "blocked"}));
+
+if (typeof navigator !== "undefined" && navigator.storage?.persist)
+    void navigator.storage.persist().catch(() => undefined);
+
 export async function populate(database: TodoDB = db) {
     if (await database.profile.get(1))
         return

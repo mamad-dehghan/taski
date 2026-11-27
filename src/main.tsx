@@ -12,6 +12,7 @@ import {AppRouter} from "./app_router";
 import {TooltipProvider} from "./providers/tooltip/TooltipProvider";
 import {PopupProvider} from "./providers/popup/PopupProvider";
 import {CalendarProvider} from "./providers/calendarContext/CalendarProvider";
+import {ErrorBoundary} from "./providers/errorBoundary/ErrorBoundary";
 
 import './index.css'
 import './base.scss'
@@ -26,7 +27,9 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
                             <BrowserRouter>
                                 <CalendarProvider>
                                 {/*<QueryClientProvider client={queryClient}>*/}
-                                <AppRouter />
+                                <ErrorBoundary>
+                                    <AppRouter />
+                                </ErrorBoundary>
                                 {/*</QueryClientProvider>*/}
                                 </CalendarProvider>
                             </BrowserRouter>

@@ -10,6 +10,7 @@ import {AddTodoDialog} from "../../components/dialogs/AddTask";
 import {CalendarContext} from "../calendarContext/calendarContext";
 import './app_layout.scss'
 import dayjs from "dayjs";
+import {StorageNotice} from "../storage/StorageNotice";
 
 type props = {}
 
@@ -23,6 +24,7 @@ const AppLayout = ({}: props) => {
                     <Outlet />
                 </div>
                 <AddTodoFab />
+                <StorageNotice />
             </CalendarProvider>
         </div>
     );
