@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {useLiveQuery} from "dexie-react-hooks";
 import {IconButton, Input, Tooltip} from "kitty";
-import {MagnifyingGlass} from "@phosphor-icons/react";
+import {MagnifyingGlassIcon} from "@phosphor-icons/react";
 import {fillOptions} from "kitty";
 import "./searchBarPopupContent.scss";
 import {DexieTaskModel} from "../../../utils/dataModels/task";
@@ -19,12 +19,6 @@ export const SearchBarPopupContent = () => {
         new Set<string>(
             allTasks.map(task => task.tags?.split(',').filter(Boolean) ?? []).flat(1)
         ), [allTasks])
-    console.log(
-        inputValue,
-        allTags,
-        allCategories,
-        allTasks
-    )
     // .then(tasks => tasks.filter(task => (
     //     task.title.includes(inputValue) ||
     //     task.description?.includes(inputValue) ||
@@ -45,7 +39,7 @@ export const SearchBarPopupContent = () => {
                 <Tooltip title="search">
                     <IconButton
                         // onClick={(e)=>setModalTarget(e.currentTarget.getBoundingClientRect())}
-                        Icon={MagnifyingGlass} fill={fillOptions.link} enable={false} />
+                        Icon={MagnifyingGlassIcon} fill={fillOptions.link} enable={false} />
                 </Tooltip>
                 <Input id="searchbar-input" onChange={(e) => setInputValue(e.currentTarget.value)} />
             </div>

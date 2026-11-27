@@ -1,6 +1,6 @@
 import React, {useCallback, useContext} from 'react';
 import {fillOptions, IconButton, Select, Tooltip} from "kitty";
-import {ArrowCircleLeft, ArrowCircleRight, MagnifyingGlass} from "@phosphor-icons/react";
+import {ArrowCircleLeftIcon, ArrowCircleRightIcon, MagnifyingGlassIcon} from "@phosphor-icons/react";
 import {CalendarContext} from "../calendarContext/calendarContext";
 import {useNavigate} from "react-router-dom";
 import dayjs from "dayjs";
@@ -55,7 +55,7 @@ export const AppHeader = ({}: props) => {
                         <>
                         <IconButton
                             fill={fillOptions.link}
-                            Icon={ArrowCircleLeft}
+                            Icon={ArrowCircleLeftIcon}
                             onClick={goToPrevious}
                             aria-label="previous period"
                         />
@@ -71,7 +71,7 @@ export const AppHeader = ({}: props) => {
                                         onChange={handleChangeMode} />
                         <IconButton
                             fill={fillOptions.link}
-                            Icon={ArrowCircleRight}
+                            Icon={ArrowCircleRightIcon}
                             onClick={goToNext}
                             aria-label="next period"
                         />
