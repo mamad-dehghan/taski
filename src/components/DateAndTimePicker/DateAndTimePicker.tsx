@@ -5,6 +5,7 @@ import {TimePicker} from "../timePicker/TimePicker";
 import {Button, fillOptions} from "kitty";
 import {Popup} from "../UI/popup/Popup";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
+import {mergeDate, mergeTime} from "../../utils/calendar/dateTime";
 import "./dateAndTimePicker.scss";
 
 type sectionTypes = "time" | "date"
@@ -27,12 +28,8 @@ export const DateAndTimePicker = ({buttonId, value, sections = ["date", "time"],
     useEffect(() => {
         setInnerValue(value)
     }, [value]);
-    console.log(sections.join(','), '--')
     // @ts-ignore
     const onSubmit = useCallback((e: MouseEvent<HTMLButtonElement>) => {
-        // e.preventDefault()
-        // console.log(innerValue, "in")
-        console.log(innerValue)
         onChange(innerValue)
         setTarget(undefined)
     }, [innerValue])
@@ -50,11 +47,11 @@ export const DateAndTimePicker = ({buttonId, value, sections = ["date", "time"],
                 {
                     innerValue ?
                         dayjsLocal(dayjs(innerValue)).format(
-                            !sections.includes("time")
-                                ? "YYYY-MM-DD"
-                                : sections.includes("date")
-                                    ? "YYYY-MM-DD hh:mm"
-                                    : "hh:mm"
+                            sections.includes("time")
+                                ? sections.includes("date")
+                                    ? "YYYY-MM-DD HH:mm"
+                                    : "HH:mm"
+                                : "YYYY-MM-DD"
                         )
                         : "Select time"
                 }
@@ -98,13 +95,11 @@ type insideProps = {
     sections: Array<sectionTypes>
 }
 const Inside = ({value, sections, onChange}: insideProps) => {
-    const {dayjsLocal} = useContext(CalendarContext)
     const [innerValue, setInnerValue] = useState<Date>(value)
     const [openState, setOpenState] = useState<"time" | "date">(sections.includes("date") ? "date" : "time")
     useEffect(() => {
         onChange(innerValue)
     }, [innerValue]);
-    console.log(sections)
 
     return (
         <>
@@ -115,42 +110,16 @@ const Inside = ({value, sections, onChange}: insideProps) => {
                         multiSelect={false}
                         initialDate={innerValue}
                         onChange={({start}) => {
-                            const newDate = dayjsLocal(dayjs(start));
-                            setInnerValue(
-                                dayjsLocal(
-                                    dayjs(innerValue)
-                                        .set('year', newDate.get('year'))
-                                        .set('month', newDate.get('month'))
-                                        .set('date', newDate.get('date'))
-                                )
-                                    .toDate()
-                            );
+                            setInnerValue(mergeDate(innerValue, start));
                             if (sections.includes("time"))
                                 setOpenState("time")
-                            // console.log("date-",newDate.toDate())
-                            // console.log(
-                            //     dayjs()
-                            //     // newDate.get('month')
-                            //     // dayjs(value)
-                            //         // .set('year', newDate.get('year'))
-                            //         // .set('month', newDate.get('month'))
-                            //         .set('date', newDate.get('dateay'))
-                            //     .toDate()
-                            // )
                         }}
                     />
                     :
                     <TimePicker
                         value={innerValue}
                         onChange={(time) => {
-                            const newDate = dayjsLocal(dayjs(time));
-                            // console.log(time)
-                            setInnerValue(
-                                dayjsLocal(dayjs(innerValue))
-                                    .set('hour', newDate.get('hour'))
-                                    .set('minute', newDate.get('minute'))
-                                    .toDate()
-                            )
+                            setInnerValue(mergeTime(innerValue, time.getHours(), time.getMinutes()))
                         }}
                     />
             }

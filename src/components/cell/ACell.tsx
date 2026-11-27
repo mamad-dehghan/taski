@@ -252,7 +252,7 @@ const SingleTodo = memo(({task, view, openShowModal}: singleTodoProps) => {
             className="content"
         >
             <Tooltip title={<TaskRichTooltip task={task} category={taskCategory}
-                                             timeFormatted={dayjsLocal(dayjs(task.startTime)).format('YYYY-MM-DD hh:mm')} />}>
+                                             timeFormatted={dayjsLocal(dayjs(task.startTime)).format('YYYY-MM-DD HH:mm')} />}>
             {/*<span className="another-content"*/}
                 {/*    data-hour={task.startTime.getHours()}*/}
                 {/*    style={{*/}
