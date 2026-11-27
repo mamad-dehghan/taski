@@ -2,7 +2,7 @@
 
 An offline-first **todo / calendar** app. Everything — categories and tasks — lives in **IndexedDB**, so there is no backend, no account and no network needed after the first load. The visible calendar is Persian (Jalali), while URLs stay Gregorian.
 
-> **Refactor in progress.** Phases 0, 1 and 1.5 are complete: React 19 + kitty v0.2.0 (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`), IndexedDB hardening and a clean `TaskiDB` schema. The UI/routing migration is next; sync/account is planned last. See [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
+> **Refactor in progress.** Phases 0, 1, 1.5 and 2 are complete: React 19 + kitty v0.2.0 (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`), IndexedDB hardening, a clean `TaskiDB` schema and the kitty UI swap. The routing/state migration is next; sync/account is planned last. See [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
 
 ## Features
 
@@ -19,9 +19,9 @@ An offline-first **todo / calendar** app. Everything — categories and tasks �
 
 | Area | Stack |
 | --- | --- |
-| UI | React + kitty design system |
-| Build | Vite + TypeScript |
-| Routing | wouter |
+| UI | React 19 + kitty design system |
+| Build | Vite 6 + TypeScript 7 |
+| Routing | wouter (Phase 3) |
 | State | zustand (UI/preferences) + Dexie (data) |
 | Calendar | dayjs + `jalaliday` |
 | Forms | formik + yup |
@@ -79,14 +79,14 @@ src/
 ├─ app_router.tsx           # routes
 ├─ pages/                   # calendar, settings
 ├─ components/
-│  ├─ UI/                   # reusable controls
+│  ├─ UI/                   # Label + anchored popup only
+│  ├─ DateAndTimePicker/    # date + time popup
 │  ├─ cell/                 # day/week/month calendar grid
 │  ├─ datePicker/           # Jalali/Gregorian date picker
 │  ├─ timePicker/           # time picker
-│  ├─ dialogs/              # add / edit / show task dialogs
-│  ├─ schedule/             # monthly agenda view
-│  └─ tagInput/             # tag input
-├─ providers/               # layout, calendar, theme/toast/tooltip
+│  ├─ dialogs/              # add / edit / show task dialogs (kitty Modal)
+│  └─ schedule/             # monthly agenda view
+├─ providers/               # layout, calendar, theme persistence, storage, errors
 └─ utils/
    ├─ database/             # Dexie setup and CRUD helpers
    ├─ dataModels/           # task, category + reserved profile/event/reminder/user
@@ -94,7 +94,7 @@ src/
 tests/                       # Bun tests (fake IndexedDB preload)
 ```
 
-Components are folders containing a PascalCase `.tsx` file and a matching `.scss` file, imported for its side effect.
+Components are folders containing a PascalCase `.tsx` file and a matching `.scss` file, imported for its side effect. Generic controls come from kitty; only `Label` and the anchored popup remain app-owned.
 
 ## Deployment
 

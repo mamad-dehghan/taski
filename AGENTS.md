@@ -2,15 +2,15 @@
 
 Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend, account or sync yet; the app is implicitly single-user.
 
-> **Migration in progress.** Phases 0, 1 and 1.5 are complete: React 19/Vite 6/TypeScript 5.9, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`), storage hardening and a clean `TaskiDB` schema without a profile table. The app still uses react-router-dom and the in-repo UI copy. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
+> **Migration in progress.** Phases 0, 1, 1.5 and 2 are complete: React 19/Vite 6/TypeScript 7, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`), storage hardening, a clean `TaskiDB` schema and the kitty UI swap. The app still uses react-router-dom; wouter/zustand/responsive shell are next. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
 
 ## Refactor status
 
-- **Phase 0 — done:** React 19, Vite 6, TypeScript 5.9, `vite-plugin-pwa` 0.21, React dedupe, kitty v0.2.0 pinned, `typecheck`/`test` scripts.
+- **Phase 0 — done:** React 19, Vite 6, TypeScript 7, `vite-plugin-pwa` 0.21, React dedupe, kitty v0.2.0 pinned, `typecheck`/`test` scripts.
 - **Phase 1 — done:** range queries + day grouping, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
 - **Phase 1.5 — done:** clean `TaskiDB` v1, dropped the unused `profile` table/login/profile settings, removed the legacy theme migration.
-- **Next — Phase 2:** kitty providers and component swaps, delete the in-repo copies, migrate SCSS imports to `kitty/scss/*`, remove the `/app` demo.
-- **Phase 3:** wouter routing, zustand stores (preferences, task dialog, active panel), 3-tier responsive AppShell (rail on desktop/tablet, bottom nav + overlay panels on phone).
+- **Phase 2 — done:** kitty providers and controls, kitty SCSS, theme persistence, AppLayer popup, old UI removed, `/app` demo removed.
+- **Next — Phase 3:** wouter routing, zustand stores (preferences, task dialog, active panel), 3-tier responsive AppShell (rail on desktop/tablet, bottom nav + overlay panels on phone).
 - **Phase 4:** ACell grid refactor — straight month-cell counts, split month vs day/week, apply the same pattern to ScheduleView, DatePicker badges and SearchBar.
 - **Phase 5:** fix the Jalali/Gregorian picker bug, all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
 - **Feature roadmap:** P1 data safety (export/import, undo, recurring, category CRUD, search), P2 reminders/PWA, P3 calendar polish/i18n, P4a events/ICS, P4b sync/account. Details in `docs/REFACTOR_PLAN.md`.
@@ -30,13 +30,14 @@ Run from `packages/taski` unless noted.
 
 ## App structure
 
-- `src/main.tsx`: registers `jalaliday` on dayjs, then mounts the provider stack (Theme → Toast → Tooltip → Popup → Dialog → BrowserRouter → Calendar) and `src/app_router.tsx`. Target: kitty providers + wouter; see `docs/REFACTOR_PLAN.md`.
+- `src/main.tsx`: registers `jalaliday`, then mounts kitty `ThemeProvider` → `TooltipProvider` → `ToastProvider` → `PopupProvider` → BrowserRouter → Calendar. `ThemePersistence` saves hues.
 - Real app: `/dashboard/calendar/:mode/:day`, where `mode` is `day | week | month | schedule` and `day` is **Gregorian** `YYYY-MM-DD`. Also `/dashboard/setting`. There is no `/login`.
-- `*` redirects to today's day view. `/app` renders `src/App.tsx`, which is a demo harness; it will be removed in the refactor.
+- `*` redirects to today's day view. The `/app` demo was removed.
 - Calendar flow: `pages/calendar/Calendar.tsx` → `components/cell/ACell.tsx` for day/week/month, and `components/schedule/ScheduleView.tsx` for the monthly agenda. Tasks are read once per visible range and grouped by `taskDayKey`; `ACell`'s markup is still the next grid refactor.
-- Task dialogs share `components/dialogs/TaskDialogHost.tsx`; task writes go through `utils/database/task.ts`.
-- `src/providers/storage/StorageNotice.tsx` shows database upgrade/blocking notices; `src/providers/errorBoundary/ErrorBoundary.tsx` wraps the router.
-- `src/providers/*` holds context/provider/hook triples; `src/components/UI/*` reusable controls; `src/components/dialogs/*` task add/show/edit; `src/utils/{database,dataModels,calendar}` domain and persistence.
+- Task dialogs share `components/dialogs/TaskDialogHost.tsx`; task writes go through `utils/database/task.ts`; dialogs use kitty `Modal`.
+- `src/components/UI` now contains only `Label` and the app-specific anchored `Popup`. Generic controls come from `kitty`.
+- `src/providers/storage/StorageNotice.tsx` shows database upgrade/blocking notices; `src/providers/errorBoundary/ErrorBoundary.tsx` wraps the router; `src/providers/popup` uses kitty `AppLayer`.
+- `src/providers/*` holds layout, calendar, theme persistence, popup and storage providers; `src/utils/{database,dataModels,calendar}` domain and persistence.
 
 ## IndexedDB / Dexie
 
@@ -68,14 +69,15 @@ Run from `packages/taski` unless noted.
 - kitty is installed as a copy in `node_modules`; this package must never modify `../kitty`.
 - Use Bun only. Never run `npm install` here.
 - Keep `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.
-- Once kitty is wired: delete any in-repo component that kitty exports (Button, Input, Select, Menu, Modal, Tooltip, providers, etc.) and use kitty instead. Keep only what kitty lacks: date/time pickers, Label, thin popup on `AppLayer`/`PlaceFinder`, calendar grid/layout, task dialogs.
+- Active UI uses kitty. Delete any in-repo component that kitty exports; keep only what kitty lacks: date/time pickers, `Label`, the thin anchored `Popup` (built on kitty `AppLayer`), calendar grid/layout and task dialogs.
+- A temporary `src/types/view-transition.d.ts` restores the DOM `ViewTransition` signature until react-router-dom is replaced by wouter in Phase 3.
 - Offline fallback: `bun pm pack` in kitty, then depend on `file:./vendor/kitty-<version>.tgz`.
 
 ## Conventions
 
 - Components are folders with a PascalCase `.tsx` and a matching `.scss`, imported as a side effect (`import "./x.scss"`). Most exports are named.
-- Current styling uses theme CSS variables (`hsl(var(--...))`) and the `fillOptions`/`colorOptions` enums in `src/providers/theme/types.ts`. After the kitty migration use `kitty/scss/<module>` and kitty's enums (`colorMode`, `fill`, `size`) instead of the local copies.
-- TypeScript is strict. `baseUrl: "src"` exists, but the code uses relative imports; keep that style.
+- Styling uses kitty SCSS (`@use "kitty/scss/<module>"`) and kitty enums (`colorMode`, `fill`, `size`); app-specific SCSS uses `hsl(var(--...))` role tokens. Do not reintroduce the deleted `src/providers/theme/types.ts`.
+- TypeScript is strict. There is no `baseUrl`; use relative imports.
 - Target routing/state: wouter for URLs (selected day/mode stays in the URL) and zustand only for preferences, the task dialog and the active side panel. Don't put Dexie data in zustand.
 - Target shell: keep the custom rail + taski logo on desktop/tablet; phone uses a bottom nav and overlay panels. Breakpoints are app-owned: phone `<600px`, tablet `600–1023px`, desktop `≥1024px`.
 - `dev-dist/` is generated PWA dev output and is ignored. Don't hand-edit it or commit it. `dist/` is also ignored.

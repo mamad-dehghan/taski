@@ -1,6 +1,6 @@
 # Taski refactor plan
 
-Status: **Phases 0, 1 and 1.5 complete** — toolchain upgraded, storage hardened, and the DB reset to a clean `TaskiDB` schema without a profile table. Next: Phase 2 kitty UI wiring.
+Status: **Phases 0, 1, 1.5 and 2 complete** — toolchain upgraded, storage hardened, clean `TaskiDB`, and the UI now uses kitty. Next: Phase 3 routing/state/responsive shell.
 
 Decisions locked:
 
@@ -39,7 +39,7 @@ Status: **done**.
 - [x] Add kitty as a pinned `git+https` dependency (v0.2.0, `8b2b8d7`).
 - [x] React 19 + `react-dom` 19 + `@types/react*` 19.
 - [x] Vite 6 + `@vitejs/plugin-react-swc` 4.3 + `vite-plugin-pwa` 0.21.
-- [x] TypeScript 5.9 + `moduleResolution: "Bundler"`.
+- [x] TypeScript 7.0.2 + `moduleResolution: "Bundler"`.
 - [x] `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.
 - [x] Scripts: `typecheck` and `test` (`bun test`); smoke test in `tests/`.
 - [x] Removed the `@types/node` parse failure via the TypeScript upgrade.
@@ -133,49 +133,64 @@ Acceptance met: fresh browser DB `TaskiDB` contains only `category`/`tasks`; 3 c
 
 ## Phase 2 — kitty wiring
 
+Status: **done**.
+
 ### Providers and hooks (`src/main.tsx`)
 
 ```tsx
-<ThemeProvider>
+<ThemeProvider modify={themeModify}>
+  <ThemePersistence />
   <TooltipProvider>
     <ToastProvider>
-      <AppRouter />
+      <PopupProvider>
+        <BrowserRouter>
+          <CalendarProvider>
+            <ErrorBoundary><AppRouter /></ErrorBoundary>
+          </CalendarProvider>
+        </BrowserRouter>
+      </PopupProvider>
     </ToastProvider>
   </TooltipProvider>
 </ThemeProvider>
 ```
 
-- Mount kitty's `useHistoryLockAbility()` once in the router.
-- Delete `src/providers/{theme,toast,tooltip,dialogProvider,appLayer}` and the matching hooks.
-- Keep `CalendarProvider` only if it is still needed after wouter; otherwise replace with `useCalendarRoute()`.
-- kitty `ThemeProvider` requires `#theme-provider` for portals; never render overlays outside it.
+- `useHistoryLockAbility()` is mounted once in `AppRouter`.
+- `ThemePersistence` reads/writes `taski-theme-hues` and maps it to kitty's `--*-hue-theme` keys.
+- Deleted the old theme/toast/tooltip/dialog providers and their hooks.
+- `PopupProvider` is app-specific, portals into `#theme-provider` and uses kitty `AppLayer`; date/time and search popovers sit above kitty `Modal`.
+- kitty `ThemeProvider` requires `#theme-provider`; never render overlays outside it.
 
 ### Component replacement
 
-Delete and use kitty:
+Deleted and replaced with kitty:
 
-- Actions: `UI/button`, `UI/iconButton`, `UI/fab`, `UI/groupButtons` → `Button`, `IconButton`, `FAB`, `FABMenu`, `GroupButton`.
-- Inputs: `UI/input`, `UI/select`, `UI/switch`, `UI/checkBox`, `UI/chip` → kitty equivalents (`Select` options use `label`, `Input` has built-in `label`).
-- Display: `UI/menu`, `UI/dialog`, `UI/divider`, `UI/badge`, `UI/tooltip` → `Menu`, `Modal`, `Divider`, `Badge`, `Tooltip`.
-- Helpers: `UI/Shrink` → `Collapse`; `tagInput` → `MultiItemInput`.
-- Unused: `UI/radio`, `UI/range` → delete (or kitty `RadioButton` if needed).
+- Actions: Button, IconButton, FAB, GroupButton.
+- Inputs: Input, Select, Switch, Checkbox.
+- Display: Menu, Modal, Divider, Tooltip.
+- Helpers: Shrink → Collapse; TagInput → MultiItemInput.
+- Old unused components (badge, radio, range, sidebarItem, Dialog, appLayer) were deleted.
 
-Keep:
+Kept:
 
 - `datePicker`, `timePicker`, `DateAndTimePicker` (calendar domain).
 - `UI/Label` (kitty has no Label).
-- `UI/Popup` as a thin anchored popover; reimplement internals on kitty `AppLayer` + `PlaceFinder` instead of a second overlay system.
-- Calendar grid, schedule view, task dialogs/layout (app-specific).
-- `sidebarItem` unless the responsive shell replaces it.
+- `UI/Popup` as a thin anchored popover built on kitty `AppLayer`; it portals into `#theme-provider`.
+- Calendar grid, schedule view, task dialogs/layout.
+- `src/providers/{calendarContext,layout,popup,storage,errorBoundary,theme/storage}`.
 
 ### SCSS
 
-- Replace `@use "../../providers/theme/*"` with `@use "kitty/scss/{palette,typography,elevation,breakpoint,animation}"`.
-- Delete duplicated palette/typography/elevation/transition/index SCSS.
-- Update app-specific styles to kitty tokens: `hsl(var(--primary))`, `element--*` classes, `.as-root`.
-- Remove the `/app` demo route and `src/App.tsx`.
+- Active app SCSS imports `kitty/scss/{palette,typography,elevation}`.
+- The duplicated palette/typography/elevation/transition SCSS was deleted.
+- App-specific styles use kitty role tokens and `element--*` classes where relevant.
+- `/app` route and `src/App.tsx` were removed.
 
-Acceptance: all four views, task dialogs, settings, dark mode, hue changes, menus and tooltips work on kitty; typecheck is 0.
+### Toolchain note
+
+- TypeScript is now 7.0.2 (kitty's line).
+- `src/types/view-transition.d.ts` restores the DOM `ViewTransition` signature while react-router-dom is still installed; delete it in Phase 3.
+
+Acceptance met: all four views, task dialogs, settings, dark mode, hue changes, menus, tooltips, date/time popovers and search work on kitty; `typecheck` 0; build and runtime smoke clean.
 
 ## Phase 3 — wouter + zustand + responsive shell
 
@@ -195,7 +210,7 @@ Acceptance: all four views, task dialogs, settings, dark mode, hue changes, menu
 </Switch>
 ```
 
-- Replace `BrowserRouter`, `Routes`, `Navigate`, `Outlet`, `useNavigate`, `useParams`.
+- Replace `BrowserRouter`, `Routes`, `Navigate`, `Outlet`, `useNavigate`, `useParams`; remove `react-router-dom` and the temporary `src/types/view-transition.d.ts`.
 - `AppLayout` takes `children`; no `Outlet`.
 - `useCalendarRoute()` uses `useRoute("/dashboard/calendar/:mode/:day")`. This also fixes the duplicate `CalendarProvider` in `main.tsx`, which sat above the routes and never received params.
 - Validate `:mode` and `:day`; invalid URL redirects to today.
@@ -304,9 +319,10 @@ QA matrix: 4 views × Jalali/Gregorian dates × light/dark × add/edit/delete/al
 
 - Kitty is pinned at v0.2.0; bumping requires a kitty push + reinstall in taski.
 - Git install needs network on a clean install; use the tarball fallback if offline installs are mandatory.
-- React 19 upgrade verified in Phase 0/1 (build, typecheck, runtime smoke); watch formik/dexie-react-hooks peer issues as the UI migrates.
+- TypeScript is 7.0.2 (kitty's line); `baseUrl`/`esModuleInterop` were removed from the config.
+- `src/types/view-transition.d.ts` is a temporary bridge for react-router-dom's `Document.startViewTransition` augmentation; delete it with wouter in Phase 3.
+- The anchored popup is app-owned but uses kitty `AppLayer` and portals into `#theme-provider`; keep that behavior when touching overlays.
 - `TaskiDB` is a fresh v1 database; the old `TodoDB` is not migrated and remains orphaned until manually deleted.
 - There is no profile/login until P4b. `profile.ts` is type-only reserved.
 - Storage tests use `fake-indexeddb`; test a real browser DB before release.
-- kitty `Modal` uses `document.startViewTransition`; keep a fallback for unsupported browsers.
 - Tests run with `bun test`; `bunfig.toml` preloads `fake-indexeddb`.

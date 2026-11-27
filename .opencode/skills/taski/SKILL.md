@@ -15,11 +15,11 @@ Read first:
 
 ## Migration status
 
-Phase 0, Phase 1 and Phase 1.5 are complete: React 19, Vite 6, TypeScript 5.9, kitty **v0.2.0** (`git+…#8b2b8d7`), storage hardening and a clean `TaskiDB` schema without a profile table. The app still uses react-router-dom and the in-repo `src/components/UI/*` copy.
+Phase 0, Phase 1, Phase 1.5 and Phase 2 are complete: React 19, Vite 6, TypeScript 7, kitty **v0.2.0** (`git+…#8b2b8d7`), storage hardening, clean `TaskiDB` and the kitty UI swap. The app still uses react-router-dom.
 
 Remaining phases:
 
-- kitty providers/components replace the in-repo copies, wouter replaces react-router-dom, zustand for UI/preferences, responsive AppShell, ACell grid refactor, then cleanup. Sync/account is P4b.
+- wouter routing, zustand for UI/preferences, responsive AppShell, ACell grid refactor, then cleanup. Sync/account is P4b.
 
 Do not half-migrate: if a change touches a target area, either finish that slice or follow the plan phase.
 
@@ -47,6 +47,9 @@ bun test           # Bun test runner, tests/ directory
 - `src/components/cell/ACell.tsx` — day/week/month grid; replaced by the Phase 4 grid.
 - `src/components/schedule/ScheduleView.tsx` — monthly agenda.
 - `src/components/datePicker|timePicker|DateAndTimePicker/` — app-specific pickers; keep after kitty migration.
+- `src/components/UI/` — only `Label` and the app-specific anchored `Popup`; generic controls come from kitty.
+- `src/providers/theme/` — `ThemePersistence` + localStorage helpers; kitty owns the provider.
+- `src/providers/popup/` — anchored popover using kitty `AppLayer`, portals into `#theme-provider`.
 - `src/components/dialogs/` — add/edit/show task dialogs + `TaskDialogHost`.
 - `src/utils/database/` — Dexie setup and CRUD.
 - `src/utils/dataModels/` — task, category; profile is type-only reserved for P4b; event/reminder/user are reserved.
@@ -85,10 +88,11 @@ bun test           # Bun test runner, tests/ directory
 - Do not edit `../kitty` from this repo. Request changes in kitty, push, then bump the pin.
 - Never run `npm install`; Bun installs a copy into `node_modules`.
 - Keep `resolve.dedupe: ["react", "react-dom"]`.
-- If kitty exports it, delete the taski copy and use kitty (Button, IconButton, FAB, Input, Select, Switch, Checkbox, Chip, Menu, Modal, Divider, Badge, Tooltip, Collapse, MultiItemInput, providers/hooks).
-- Keep only what kitty lacks: date/time pickers, Label, thin anchored Popup (built on `AppLayer` + `PlaceFinder`), calendar grid, layout, task dialogs.
+- If kitty exports it, delete the taski copy and use kitty. The active UI is already on kitty.
+- Keep only what kitty lacks: date/time pickers, `Label`, the anchored `Popup` (kitty `AppLayer` + app `placeFinder`), calendar grid, layout and task dialogs.
 - Import SCSS via `@use "kitty/scss/<module>"`; use HSL role tokens (`hsl(var(--primary))`), not hardcoded colors.
-- Overlays portal into `#theme-provider`; mount `useHistoryLockAbility()` once in the router.
+- Overlays portal into `#theme-provider`; `useHistoryLockAbility()` is mounted in `AppRouter`.
+- `src/types/view-transition.d.ts` is temporary until react-router-dom is replaced by wouter.
 
 ## Routing and state (target)
 
