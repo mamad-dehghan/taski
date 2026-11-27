@@ -1,30 +1,33 @@
-import {createContext, CSSProperties, ReactNode, useEffect, useInsertionEffect, useMemo, useState} from "react";
+import {
+    createContext,
+    CSSProperties,
+    ReactNode,
+    useCallback,
+    useEffect,
+    useInsertionEffect,
+    useMemo,
+    useState
+} from "react";
 import classNames from "classnames";
 
 import "./typography.scss";
 import "./palette.scss";
-
 import './index.scss'
 import {getCookie, setCookie} from "typescript-cookie";
-import {readProfile, updateProfile} from "../../utils/database/profile";
+import {readProfile} from "../../utils/database/profile";
+import {defaultThemeHues, parsePreferenceHues, readThemeHues, writeThemeHues} from "./storage";
 
 export type themeT = {
     "--primary-hue": number;
     "--secondary-hue": number;
     "--tertiary-hue": number;
-    // danger:number;
-    // warning:number;
-    // success:number;
 }
 
-const themeOnPreference = JSON.parse((await readProfile())?.["preference"] ?? "{}")
+const storedTheme = readThemeHues();
 const defaultTheme: themeT = {
-    // "--primary-hue": Number(getCookie("primary")) || 260,
-    // "--secondary-hue": Number(getCookie("secondary")) || 250,
-    // "--tertiary-hue": Number(getCookie("tertiary")) || 20,
-    "--primary-hue": themeOnPreference["primary"] || 260,
-    "--secondary-hue": themeOnPreference["secondary"] || 250,
-    "--tertiary-hue": themeOnPreference["tertiary"] || 20
+    "--primary-hue": storedTheme?.primary ?? defaultThemeHues.primary,
+    "--secondary-hue": storedTheme?.secondary ?? defaultThemeHues.secondary,
+    "--tertiary-hue": storedTheme?.tertiary ?? defaultThemeHues.tertiary
 }
 
 // TODO: default is light not user schema
@@ -46,46 +49,64 @@ type themeProviderT = {
     forceDarkMode?: boolean
 }
 
-// fix when dark mode is undefined at default dark mode value
 export const ThemeProvider = ({children, modify = {}, forceDarkMode}: themeProviderT) => {
     const [theme, setTheme] = useState<themeT>({...defaultTheme, ...modify})
     const [darkMode, setDarkMode] = useState<boolean>(forceDarkMode ?? defaultDarkMode)
+
+    const setNewTheme = useCallback((newTheme: Partial<themeT>) => setTheme((prevState: themeT) => ({
+        ...prevState,
+        ...newTheme
+    })), [])
+
     useEffect(() => {
-        const preferenceTheme = {
-            "primary": theme["--primary-hue"],
-            "secondary": theme["--secondary-hue"],
-            "tertiary": theme["--tertiary-hue"],
-        }
-        readProfile()
-            .then(res => {
-                if (!res)
-                    return
-                void updateProfile({preference: JSON.stringify({...JSON.parse(res.preference), ...preferenceTheme})})
-            })
-            .catch(() => undefined)
+        writeThemeHues({
+            primary: theme["--primary-hue"],
+            secondary: theme["--secondary-hue"],
+            tertiary: theme["--tertiary-hue"],
+        });
     }, [theme]);
+
+    useEffect(() => {
+        if (storedTheme)
+            return
+
+        let cancelled = false;
+        readProfile()
+            .then(profile => {
+                if (cancelled || !profile)
+                    return
+
+                const migrated = parsePreferenceHues(profile.preference);
+                const nextTheme: Partial<themeT> = {};
+                if (migrated.primary !== undefined)
+                    nextTheme["--primary-hue"] = migrated.primary;
+                if (migrated.secondary !== undefined)
+                    nextTheme["--secondary-hue"] = migrated.secondary;
+                if (migrated.tertiary !== undefined)
+                    nextTheme["--tertiary-hue"] = migrated.tertiary;
+
+                if (Object.keys(nextTheme).length)
+                    setNewTheme(nextTheme);
+            })
+            .catch(() => undefined);
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
     useEffect(() => {
         setCookie("darkMode", darkMode, {expires: 365, path: "/"})
     }, [darkMode]);
 
     useInsertionEffect(() => {
         document.getElementsByClassName("header-theme-color")[0]
-           ?.setAttribute("content", darkMode
+            ?.setAttribute("content", darkMode
                 ? `hsl(${theme["--primary-hue"]}, 100%, 87%)`
                 : `hsl(${theme["--primary-hue"]}, 58%, 28%)`
             )
     }, [theme, darkMode]);
-    // useEffect(() => {
-    //     document.getElementsByClassName("header-theme-color")[0]
-    //         .setAttribute("content", darkMode
-    //             ? `hsl(${theme["--primary-hue"]}, 100%, 87%)`
-    //             : `hsl(${theme["--primary-hue"]}, 58%, 28%)`
-    //         )
-    // }, [theme, darkMode]);
-    const setNewTheme = (newTheme: Partial<themeT>) => setTheme((prevState: themeT) => ({
-        ...prevState,
-        ...newTheme
-    }))
+
     const className = classNames(
         "theme-provider",
         darkMode ? "dark-theme" : "light-theme"

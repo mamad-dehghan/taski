@@ -65,11 +65,7 @@ export const Setting = () => {
                     ? <ProfileSection profile={profile} />
                     : undefined
             }
-            {
-                profile?.preference
-                    ? <PreferenceSection preference={profile.preference} />
-                    : undefined
-            }
+            <PreferenceSection />
 
         </main>
     );

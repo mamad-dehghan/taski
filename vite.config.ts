@@ -11,11 +11,6 @@ export default defineConfig({
     resolve: {
         dedupe: ['react', 'react-dom'],
     },
-    esbuild: {
-        supported: {
-            'top-level-await': true
-        }
-    },
     plugins: [
         VitePWA({
             registerType: 'autoUpdate',
