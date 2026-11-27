@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button, Checkbox, colorOptions, FAB, fillOptions, Modal, useToast} from "kitty";
 import {TaskModel} from "../../utils/dataModels/task";
-import {PencilLine} from "@phosphor-icons/react";
+import {PencilLineIcon} from "@phosphor-icons/react";
 import {deleteTaskInDatabase, updateTaskDoneInDatabase} from "../../utils/database/task";
 
 type props = {
@@ -72,7 +72,7 @@ export const ShowTaskDialog = ({open, task, onClose, onOpenEditDialog}: props) =
                         {task?.title}
                     </p>
                     <FAB
-                        Icon={PencilLine}
+                        Icon={PencilLineIcon}
                         aria-label="edit task"
                         onClick={onOpenEditDialog}
                     />
@@ -89,12 +89,14 @@ export const ShowTaskDialog = ({open, task, onClose, onOpenEditDialog}: props) =
                         <>
                             <span style={{marginInlineEnd: "auto"}}>Delete this task?</span>
                             <Button
+                                fullWidth
                                 type="button"
                                 fill={fillOptions.tonal}
                                 onClick={() => setConfirmingDelete(false)}>
                                 Cancel
                             </Button>
                             <Button
+                                fullWidth
                                 type="button"
                                 colorMode={colorOptions.error}
                                 onClick={handleDelete}>
@@ -104,13 +106,14 @@ export const ShowTaskDialog = ({open, task, onClose, onOpenEditDialog}: props) =
                         :
                         <>
                             <Button
+                                fullWidth
                                 type="button"
                                 colorMode={colorOptions.error}
                                 fill={fillOptions.link}
                                 onClick={() => setConfirmingDelete(true)}>
                                 Delete
                             </Button>
-                            <Button onClick={onClose} type="button" fill={fillOptions.tonal}>
+                            <Button fullWidth onClick={onClose} type="button" fill={fillOptions.tonal}>
                                 Close
                             </Button>
                         </>

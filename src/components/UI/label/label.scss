@@ -2,9 +2,12 @@
 //@use "../../../providers/theme/palette";
 
 .label {
-  display: inline-flex;
-  justify-content : space-between;
-  width : 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  width: 100%;
   //transform : translateY(200px);
 
   label {

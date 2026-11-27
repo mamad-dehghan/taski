@@ -3,8 +3,8 @@ import {AppHeader} from "./app_header";
 import {AppSidebar} from "./app_sidebar";
 import {Outlet} from "react-router-dom";
 import {CalendarProvider} from "../calendarContext/CalendarProvider";
-import {FAB, Tooltip} from "kitty";
-import {PlusCircle} from "@phosphor-icons/react";
+import {colorOptions, FAB, Tooltip} from "kitty";
+import {PlusCircleIcon} from "@phosphor-icons/react";
 import {AddTodoDialog} from "../../components/dialogs/AddTask";
 import {CalendarContext} from "../calendarContext/calendarContext";
 import './app_layout.scss'
@@ -44,8 +44,9 @@ const AddTodoFab = () => {
             <div className="add-todo-fab">
                 <Tooltip title="add task">
                     <FAB
-                        Icon={PlusCircle}
+                        Icon={PlusCircleIcon}
                         aria-label="add task"
+                        colorMode={colorOptions.tertiary}
                         onClick={() => setOpenAdd(true)}
                     />
                 </Tooltip>
