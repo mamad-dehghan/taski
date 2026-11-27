@@ -1,13 +1,10 @@
 import React from 'react';
-import {Input} from "../../../components/UI/input/Input";
-import {Button} from "../../../components/UI/button/Button";
+import {Button, Input, useToast} from "kitty";
 import {createCategory} from "../../../utils/database/category";
 import {useFormik} from "formik";
 import {CategoryModel} from "../../../utils/dataModels/category";
 import {object} from "yup";
 import {categoryValidations} from "../../../utils/modelValidations/category";
-import {useToast} from "../../../utils/hooks/useToast";
-import {colorOptions} from "../../theme/types";
 
 type props = {}
 
@@ -24,10 +21,10 @@ export const CategoriesPanel = ({}: props) => {
             console.log(values);
             createCategory(values)
                 .then(res=>{
-                    toast("add-category+","category added successfully",colorOptions.success)
+                    toast("category added successfully", {id: "add-category+"})
                 })
                 .catch((error:Error)=>{
-                    toast("add-category-","category exist with same name",colorOptions.error)
+                    toast(error.message || "category already exists", {id: "add-category-"})
                 })
         }
     })

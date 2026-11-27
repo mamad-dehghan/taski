@@ -1,5 +1,5 @@
-@use "../../providers/theme/elevation";
-@use "../../providers/theme/typography";
+@use "kitty/scss/elevation";
+@use "kitty/scss/typography";
 
 .schedule-view {
   display: flex;

@@ -1,12 +1,9 @@
-import React, {useContext, useState} from 'react';
-import {themeContext} from "../theme/theme_provider";
-import {IconButton} from "../../components/UI/iconButton/IconButton";
-import {fillOptions} from "../theme/types";
-import TaskiLogo from "/logo.svg";
-import {Tooltip} from "../../components/UI/tooltip/Tooltip";
+import React, {useState} from 'react';
+import {fillOptions, IconButton, Tooltip, useTheme} from "kitty";
 import {AppSidePanel} from "./app_side_panel";
 import classNames from "classnames";
 import {useNavigate} from "react-router-dom";
+import TaskiLogo from "/logo.svg";
 import {Calendar, FadersHorizontal, Gear, Moon, Rows, SunDim} from "@phosphor-icons/react";
 
 type props = {}
@@ -84,7 +81,7 @@ export const AppSidebar = ({}: props) => {
 };
 
 const DarkModeButton = () => {
-    const {darkMode, setDarkMode} = useContext(themeContext)
+    const {darkMode, setDarkMode} = useTheme()
     return (
         <Tooltip title={darkMode ? "light mode" : "dark mode"}>
             <IconButton Icon={darkMode ? SunDim : Moon}

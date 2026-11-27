@@ -1,10 +1,7 @@
 import React, {useCallback, useContext} from 'react';
-import {Tooltip} from "../../components/UI/tooltip/Tooltip";
-import {IconButton} from "../../components/UI/iconButton/IconButton";
+import {fillOptions, IconButton, Select, Tooltip} from "kitty";
 import {ArrowCircleLeft, ArrowCircleRight, MagnifyingGlass} from "@phosphor-icons/react";
-import {fillOptions} from "../theme/types";
 import {CalendarContext} from "../calendarContext/calendarContext";
-import {Select} from "../../components/UI/select/Select";
 import {useNavigate} from "react-router-dom";
 import dayjs from "dayjs";
 import {SearchBar} from "./SearchBar/SearchBar";
@@ -49,7 +46,6 @@ export const AppHeader = ({}: props) => {
                 navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).add(1, "month").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
         }
     }, [day, mode])
-    // console.log(mode)
 
     return (
         <div className="app-header">
@@ -61,25 +57,27 @@ export const AppHeader = ({}: props) => {
                             fill={fillOptions.link}
                             Icon={ArrowCircleLeft}
                             onClick={goToPrevious}
+                            aria-label="previous period"
                         />
                         <Select<string> options={[
-                            {name: "day", value: "day"},
-                            {name: "week", value: "week"},
-                            {name: "month", value: "month"},
-                            {name: "schedule", value: "schedule"}
+                            {label: "day", value: "day"},
+                            {label: "week", value: "week"},
+                            {label: "month", value: "month"},
+                            {label: "schedule", value: "schedule"}
                         ]}
                                         value={mode}
                                         id={"calendar-mode-header"}
+                                        aria-label="calendar view"
                                         onChange={handleChangeMode} />
                         <IconButton
                             fill={fillOptions.link}
                             Icon={ArrowCircleRight}
                             onClick={goToNext}
+                            aria-label="next period"
                         />
                         </>
                         : undefined
                 }
-                {/*<span>icon</span>*/}
             </div>
             <div className="right-section">
                 <SearchBar/>

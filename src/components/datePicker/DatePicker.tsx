@@ -5,14 +5,11 @@ import dayjs, {Dayjs} from "dayjs";
 import {useLiveQuery} from "dexie-react-hooks";
 import {readTasksForDays, taskDayKey} from "../../utils/database/task";
 import {TaskModel} from "../../utils/dataModels/task";
-import {colorOptions, fillOptions} from "../../providers/theme/types";
 import {CaretLeft, CaretRight} from "@phosphor-icons/react";
-import {IconButton} from "../UI/iconButton/IconButton";
-import {Select} from "../UI/select/Select";
+import {fillOptions, GroupButton, IconButton, Select} from "kitty";
 import {v4} from 'uuid';
 import "./date-picker.scss"
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
-import {GroupButton} from "../UI/groupButtons/GroupButton";
 
 type props = {
     id?: string,
@@ -50,7 +47,7 @@ export const DatePicker = ({ multiSelect, initial, onChange, initialDate = new D
     // console.log(date, dayjsLocal(dayjs(date)))
 
     const monthDetails = useMemo(() =>
-            monthDet.map(i => ({value: i.get("M"), name: i.format("MMM")}))
+            monthDet.map(i => ({value: i.get("M"), label: i.format("MMM")}))
         , [monthDet])
 
     // console.log(monthDetails)
@@ -73,6 +70,7 @@ export const DatePicker = ({ multiSelect, initial, onChange, initialDate = new D
                         <Select
                             id={id}
                             fill={fillOptions.link}
+                            aria-label="month"
                             // color={colorOptions.surface}
                             value={date.get('M')}
                             options={monthDetails}
@@ -102,15 +100,16 @@ export const DatePicker = ({ multiSelect, initial, onChange, initialDate = new D
                         <Select
                             id={id + 'year'}
                             fill={fillOptions.link}
+                            aria-label="year"
                             // color={colorOptions.surface}
                             // key={date.format('YYYY')}
                             value={date.year()}
                             options={[...Array.from({length: 5}).map((_, i) => ({
                                 value: date.year() - i,
-                                name: (date.year() - i).toString()
+                                label: (date.year() - i).toString()
                             })).reverse(), ...Array.from({length: 5}).map((_, i) => ({
                                 value: date.year() + i + 1,
-                                name: (date.year() + i + 1).toString()
+                                label: (date.year() + i + 1).toString()
                             }))]}
                             onChange={(value) => {
                                 setDate(pre => pre.set('year', value))

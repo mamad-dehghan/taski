@@ -1,6 +1,6 @@
-@use "../../providers/theme/typography";
-@use "../../providers/theme/palette";
-@use "../../providers/theme/elevation";
+@use "kitty/scss/typography";
+@use "kitty/scss/palette";
+@use "kitty/scss/elevation";
 
 .date-picker {
   //@include elevation.elevation-1();

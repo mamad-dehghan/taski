@@ -1,8 +1,7 @@
 import React, {useState} from 'react';
 import {Popup} from "../UI/popup/Popup";
 import {DatePicker} from "./DatePicker";
-import {Button} from "../UI/button/Button";
-import {fillOptions} from "../../providers/theme/types";
+import {Button, fillOptions} from "kitty";
 import dayjs from "dayjs";
 
 type props = {

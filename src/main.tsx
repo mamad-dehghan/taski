@@ -4,39 +4,42 @@ dayjs.extend(jalaliday)
 
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import {ThemeProvider} from "./providers/theme/theme_provider";
-import {ToastProvider} from "./providers/toast/toast_provider";
-import {DialogProvider} from "./providers/dialogProvider/dialogProvider";
+import {themeT, ThemeProvider, ToastProvider, TooltipProvider} from "kitty";
 import {BrowserRouter} from "react-router-dom";
 import {AppRouter} from "./app_router";
-import {TooltipProvider} from "./providers/tooltip/TooltipProvider";
 import {PopupProvider} from "./providers/popup/PopupProvider";
 import {CalendarProvider} from "./providers/calendarContext/CalendarProvider";
 import {ErrorBoundary} from "./providers/errorBoundary/ErrorBoundary";
+import {readThemeHues, defaultThemeHues} from "./providers/theme/storage";
+import {ThemePersistence} from "./providers/theme/ThemePersistence";
 
 import './index.css'
 import './base.scss'
 
+const storedTheme = readThemeHues();
+const themeModify: Partial<themeT> = {
+    "--primary-hue-theme": storedTheme?.primary ?? defaultThemeHues.primary,
+    "--secondary-hue-theme": storedTheme?.secondary ?? defaultThemeHues.secondary,
+    "--tertiary-hue-theme": storedTheme?.tertiary ?? defaultThemeHues.tertiary,
+};
+
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
-        <ThemeProvider>
-            <ToastProvider>
-                <TooltipProvider>
+        <ThemeProvider modify={themeModify}>
+            <ThemePersistence />
+            <TooltipProvider>
+                <ToastProvider>
                     <PopupProvider>
-                        <DialogProvider>
-                            <BrowserRouter>
-                                <CalendarProvider>
-                                {/*<QueryClientProvider client={queryClient}>*/}
+                        <BrowserRouter>
+                            <CalendarProvider>
                                 <ErrorBoundary>
                                     <AppRouter />
                                 </ErrorBoundary>
-                                {/*</QueryClientProvider>*/}
-                                </CalendarProvider>
-                            </BrowserRouter>
-                        </DialogProvider>
+                            </CalendarProvider>
+                        </BrowserRouter>
                     </PopupProvider>
-                </TooltipProvider>
-            </ToastProvider>
+                </ToastProvider>
+            </TooltipProvider>
         </ThemeProvider>
     </React.StrictMode>,
 )

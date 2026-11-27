@@ -12,10 +12,8 @@ import {
 } from "../../utils/database/task";
 import {TaskModel} from "../../utils/dataModels/task";
 import {readCategoryById} from "../../utils/database/category";
-import {Checkbox} from "../UI/checkBox/CheckBox";
 import {TaskDialogHandle, TaskDialogHost} from "../dialogs/TaskDialogHost";
-import {colorOptions} from "../../providers/theme/types";
-import {useToast} from "../../utils/hooks/useToast";
+import {Checkbox, useToast} from "kitty";
 
 import "./scheduleView.scss";
 
@@ -130,9 +128,8 @@ const ScheduleTaskRow = ({task, onOpen}: scheduleTaskRowProps) => {
         } catch (error) {
             setIsDone(previousValue)
             toast(
-                `schedule-task-done-error-${task.id}`,
                 error instanceof Error ? error.message : "Could not update task.",
-                colorOptions.error
+                {id: `schedule-task-done-error-${task.id}`}
             )
         }
     }

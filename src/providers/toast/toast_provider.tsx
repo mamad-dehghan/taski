@@ -19,7 +19,7 @@ type props = {
 export const ToastProvider = ({children}: props) => {
     const [availableToasts, setAvailableToasts] = useState<(toastT & {
         addedTime: number,
-        timeOutId: NodeJS.Timeout
+        timeOutId: ReturnType<typeof setTimeout>
     })[]>([])
     const closeAllToasts = useCallback(() => setAvailableToasts([]), [])
     const closeToast = useCallback((id: string) => {

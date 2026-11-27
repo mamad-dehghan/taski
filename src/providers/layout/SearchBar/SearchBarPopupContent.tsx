@@ -1,13 +1,11 @@
-import React, {useMemo, useState} from "react";
+import React, {useMemo, useState} from 'react';
 import {useLiveQuery} from "dexie-react-hooks";
-import {readAllTaskFromDatabase} from "../../../utils/database/task";
-import {Tooltip} from "../../../components/UI/tooltip/Tooltip";
-import {IconButton} from "../../../components/UI/iconButton/IconButton";
+import {IconButton, Input, Tooltip} from "kitty";
 import {MagnifyingGlass} from "@phosphor-icons/react";
-import {fillOptions} from "../../theme/types";
-import {Input} from "../../../components/UI/input/Input";
+import {fillOptions} from "kitty";
 import "./searchBarPopupContent.scss";
 import {DexieTaskModel} from "../../../utils/dataModels/task";
+import {readAllTaskFromDatabase} from "../../../utils/database/task";
 import {readAllCategories} from "../../../utils/database/category";
 import {CategoryModel} from "../../../utils/dataModels/category";
 

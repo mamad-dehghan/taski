@@ -1,16 +1,12 @@
-import React, {lazy, Suspense} from 'react';
+import React from 'react';
 import {Navigate, Route, Routes} from "react-router-dom";
 import AppLayout from "./providers/layout/app_layout";
 import {Setting} from "./pages/setting/setting";
 import {Calendar} from "./pages/calendar/Calendar";
 import dayjs from "dayjs";
 
-const App = lazy(()=>import("./App"))
-
 export const AppRouter = React.memo(() => (
     <Routes>
-        <Route path={'/app'} element={<Suspense fallback={"loading"}><App /></Suspense>} />
-        {/*<Route path={'/sign-in'} element={<SignUpPage />} />*/}
         <Route path='/dashboard/' element={<AppLayout />}>
             <Route path={'calendar/:mode/:day'} element={<Calendar />} />
             <Route path={'setting'} element={<Setting />} />

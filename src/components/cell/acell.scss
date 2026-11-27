@@ -1,6 +1,6 @@
-@use "../../providers/theme/palette";
-@use "../../providers/theme/elevation";
-@use "../../providers/theme/typography";
+@use "kitty/scss/palette";
+@use "kitty/scss/elevation";
+@use "kitty/scss/typography";
 
 .calendar-table {
   width: inherit;
@@ -571,4 +571,11 @@
     .task-rich-tooltip--end-time {
     }
   }
+}
+
+.button.round {
+  border-radius: var(--radius-full);
+  aspect-ratio: 1;
+  min-width: 2.25rem;
+  padding: 0;
 }

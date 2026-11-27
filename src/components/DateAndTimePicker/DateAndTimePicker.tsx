@@ -2,8 +2,7 @@ import React, {useCallback, useContext, useEffect, useId, useState} from 'react'
 import {DatePicker} from "../datePicker/DatePicker";
 import dayjs from "dayjs";
 import {TimePicker} from "../timePicker/TimePicker";
-import {Button} from "../UI/button/Button";
-import {fillOptions} from "../../providers/theme/types";
+import {Button, fillOptions} from "kitty";
 import {Popup} from "../UI/popup/Popup";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import "./dateAndTimePicker.scss";
