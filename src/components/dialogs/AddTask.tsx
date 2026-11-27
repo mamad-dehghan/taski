@@ -117,6 +117,7 @@ export const AddTodoDialog = ({initialValues, open, onClose}: props) => {
                     />
                     <Label label="start time" id="startTime">
                         <DateAndTimePicker
+                            key={`start-${open}`}
                             value={form.values.startTime}
                             onChange={handleDatePickerChange("startTime")}
                             sections={form.values.isAllDay ? ["date"] : ["time", "date"]}
@@ -128,6 +129,7 @@ export const AddTodoDialog = ({initialValues, open, onClose}: props) => {
                     <Collapse isOpen={!form.values.isAllDay}>
                         <Label label="end time" id="endTime">
                             <DateAndTimePicker
+                                key={`end-${open}`}
                                 value={form.values.endTime}
                                 onChange={handleDatePickerChange("endTime")}
                             />

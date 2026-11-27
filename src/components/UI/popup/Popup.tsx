@@ -55,6 +55,10 @@ export const Popup = ({children, open = true, target, onClose, id, position, mar
             // console.log("close", id)
         }
     }, [target, parentId, open]);
+
+    useEffect(() => () => {
+        hidePopup(id);
+    }, [hidePopup, id]);
     return (
         <></>
     )
