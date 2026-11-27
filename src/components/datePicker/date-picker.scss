@@ -23,24 +23,46 @@
     .date-picker--header-month{
       display: flex;
       //gap: 0.5rem;
-      .select{
-        border-radius: unset;
-        border: none;
-        width: fit-content;
-        padding-inline-start: 1rem;
-        padding-inline-end: 0.5rem;
+      .date-picker--select{
+        min-width: 4.5rem;
+        appearance: none;
+        background: transparent;
+        border: 0;
+        color: hsl(var(--on-surface));
+        font: inherit;
+        height: 100%;
+        max-width: 5.5rem;
+        padding-inline: 0.25rem;
+        text-align: center;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: 2px solid hsl(var(--primary));
+          outline-offset: 2px;
+        }
       }
     }
 
     .date-picker--header-year{
       display: flex;
       //gap: 0.5rem;
-      .select{
-        border-radius: unset;
-        border: none;
-        width: fit-content;
-        padding-inline-start: 1rem;
-        padding-inline-end: 0.5rem;
+      .date-picker--select{
+        min-width: 4.5rem;
+        appearance: none;
+        background: transparent;
+        border: 0;
+        color: hsl(var(--on-surface));
+        font: inherit;
+        height: 100%;
+        max-width: 5.5rem;
+        padding-inline: 0.25rem;
+        text-align: center;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: 2px solid hsl(var(--primary));
+          outline-offset: 2px;
+        }
       }
     }
   }

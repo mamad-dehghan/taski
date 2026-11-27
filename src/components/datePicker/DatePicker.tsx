@@ -5,14 +5,12 @@ import dayjs, {Dayjs} from "dayjs";
 import {useLiveQuery} from "dexie-react-hooks";
 import {readTasksForDays, taskDayKey} from "../../utils/database/task";
 import {TaskModel} from "../../utils/dataModels/task";
-import {CaretLeft, CaretRight} from "@phosphor-icons/react";
-import {fillOptions, GroupButton, IconButton, Select} from "kitty";
-import {v4} from 'uuid';
+import {CaretLeftIcon, CaretRightIcon} from "@phosphor-icons/react";
+import {fillOptions, GroupButton, IconButton, sizeOptions} from "kitty";
 import "./date-picker.scss"
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 
 type props = {
-    id?: string,
     multiSelect: boolean,
     initial?: { start: Date, end: Date },
     onChange?: ({start, end}: { start: Date, end: Date }) => void,
@@ -20,7 +18,6 @@ type props = {
 }
 
 export const DatePicker = ({ multiSelect, initial, onChange, initialDate = new Date()}: props) => {
-    const [id] = useState(v4())
     const [today,] = useState<Date>(new Date())
     const {dayjsLocal} = useContext(CalendarContext)
     const [date, setDate] = useState<Dayjs>(dayjsLocal(dayjs(initialDate)))
@@ -58,68 +55,60 @@ export const DatePicker = ({ multiSelect, initial, onChange, initialDate = new D
         <div className="date-picker">
             <div className="date-picker--header">
                 <div className="date-picker--header-month">
-                    <GroupButton>
+                    <GroupButton size={sizeOptions.small}>
                         <IconButton
                             key={"prev"}
                             weight={"regular"}
                             fill={fillOptions.link}
                             enable={false}
-                            Icon={CaretLeft}
+                            Icon={CaretLeftIcon}
                             onClick={() => setDate(day => day.subtract(1, "month"))}
                         />
-                        <Select
-                            id={id}
-                            fill={fillOptions.link}
+                        <select
+                            className="date-picker--select"
                             aria-label="month"
-                            // color={colorOptions.surface}
                             value={date.get('M')}
-                            options={monthDetails}
-                            onChange={(value) => {
-                                setDate(pre => pre.set('month', value))
-                            }} />
+                            onChange={event => setDate(pre => pre.set('month', +event.currentTarget.value))}>
+                            {monthDetails.map(option =>
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            )}
+                        </select>
                         <IconButton
                             key={"next"}
                             weight={"regular"}
                             fill={fillOptions.link}
                             enable={false}
-                            Icon={CaretRight}
+                            Icon={CaretRightIcon}
                             onClick={() => setDate(day => day.add(1, "month"))}
                         />
                     </GroupButton>
                 </div>
                 <div className="date-picker--header-year">
-                    <GroupButton>
+                    <GroupButton size={sizeOptions.small}>
                         <IconButton
                             key={"prev"}
                             weight={"regular"}
                             fill={fillOptions.link}
                             enable={false}
-                            Icon={CaretLeft}
+                            Icon={CaretLeftIcon}
                             onClick={() => setDate(day => day.subtract(1, "year"))}
                         />
-                        <Select
-                            id={id + 'year'}
-                            fill={fillOptions.link}
+                        <select
+                            className="date-picker--select"
                             aria-label="year"
-                            // color={colorOptions.surface}
-                            // key={date.format('YYYY')}
                             value={date.year()}
-                            options={[...Array.from({length: 5}).map((_, i) => ({
-                                value: date.year() - i,
-                                label: (date.year() - i).toString()
-                            })).reverse(), ...Array.from({length: 5}).map((_, i) => ({
-                                value: date.year() + i + 1,
-                                label: (date.year() + i + 1).toString()
-                            }))]}
-                            onChange={(value) => {
-                                setDate(pre => pre.set('year', value))
-                            }} />
+                            onChange={event => setDate(pre => pre.set('year', +event.currentTarget.value))}>
+                            {[...Array.from({length: 5}).map((_, i) => date.year() - i),
+                                ...Array.from({length: 5}).map((_, i) => date.year() + i + 1)].map(year =>
+                                <option key={year} value={year}>{year}</option>
+                            )}
+                        </select>
                         <IconButton
                             key={"next"}
                             weight={"regular"}
                             fill={fillOptions.link}
                             enable={false}
-                            Icon={CaretRight}
+                            Icon={CaretRightIcon}
                             onClick={() => setDate(day => day.add(1, "year"))}
                         />
                     </GroupButton>

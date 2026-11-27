@@ -29,15 +29,15 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
             <ThemePersistence />
             <TooltipProvider>
                 <ToastProvider>
-                    <PopupProvider>
-                        <BrowserRouter>
-                            <CalendarProvider>
+                    <BrowserRouter>
+                        <CalendarProvider>
+                            <PopupProvider>
                                 <ErrorBoundary>
                                     <AppRouter />
                                 </ErrorBoundary>
-                            </CalendarProvider>
-                        </BrowserRouter>
-                    </PopupProvider>
+                            </PopupProvider>
+                        </CalendarProvider>
+                    </BrowserRouter>
                 </ToastProvider>
             </TooltipProvider>
         </ThemeProvider>
