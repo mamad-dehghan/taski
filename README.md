@@ -1,8 +1,8 @@
 # Taski
 
-An offline-first **todo / calendar** app. Everything — profile, categories and tasks — lives in **IndexedDB**, so there is no backend, no account and no network needed after the first load. The visible calendar is Persian (Jalali), while URLs stay Gregorian.
+An offline-first **todo / calendar** app. Everything — categories and tasks — lives in **IndexedDB**, so there is no backend, no account and no network needed after the first load. The visible calendar is Persian (Jalali), while URLs stay Gregorian.
 
-> **Refactor in progress.** Phase 0 (React 19 + kitty v0.2.0 via `git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`) and Phase 1 (IndexedDB hardening) are complete. The UI/routing migration is next. See [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
+> **Refactor in progress.** Phases 0, 1 and 1.5 are complete: React 19 + kitty v0.2.0 (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`), IndexedDB hardening and a clean `TaskiDB` schema. The UI/routing migration is next; sync/account is planned last. See [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
 
 ## Features
 
@@ -10,7 +10,7 @@ An offline-first **todo / calendar** app. Everything — profile, categories and
 - **Persian calendar:** Jalali calendar via `jalaliday`; URLs keep Gregorian `YYYY-MM-DD` dates.
 - **Task management:** add, edit and show task dialogs, categories, start/end date-time, all-day tasks and tags.
 - **Date picker:** single-day and range select, Persian or Gregorian calendar, controlled or uncontrolled.
-- **Settings:** profile details, categories and appearance preferences.
+- **Settings:** appearance preferences.
 - **Theming:** light/dark mode plus customizable hues.
 - **Offline & installable:** PWA built with `vite-plugin-pwa`, auto-updating service worker, static-host friendly.
 - **Accessibility-minded UI:** focus handling in overlays, keyboard support and ARIA attributes.
@@ -56,17 +56,17 @@ bun test
 
 | Route | Description |
 | --- | --- |
-| `/login` | Create a local profile. Writes only to IndexedDB — no server call. |
 | `/dashboard/calendar/:mode/:day` | Main calendar. `mode` is `day`, `week`, `month` or `schedule`; `day` is **Gregorian** `YYYY-MM-DD`. |
-| `/dashboard/setting` | Profile, categories and appearance settings. |
+| `/dashboard/setting` | Appearance settings. |
 | `*` | Redirects to today's day view. |
 
 ## Data & storage
 
-- A single IndexedDB database, **`TodoDB`**, is defined in `src/utils/database/database.ts` with three tables: `tasks`, `profile` and `category` (schema version 2).
+- A single IndexedDB database, **`TaskiDB`**, is defined in `src/utils/database/database.ts` with two tables: `tasks` and `category` (schema version 1).
 - Tasks are indexed by `startTime`, `endTime` and `categoryId`. Calendar views run one range query, include multi-day tasks on every overlapping day, and group results in memory.
-- The profile is a singleton stored at key `1`; category titles are unique (checked in a transaction).
-- On first run the database is seeded with a sample profile, categories and tasks. To reset, delete `TodoDB` in DevTools → Application → IndexedDB.
+- Category titles are unique (checked in a transaction).
+- On first run the database is seeded with sample categories and tasks. To reset, delete `TaskiDB` in DevTools → Application → IndexedDB.
+- The previous `TodoDB` database is not migrated; delete it once in DevTools after upgrading. There is no local profile/login until sync/account exists.
 - Task times are persisted as epoch milliseconds; conversions to/from the `Date`-based app model happen in `src/utils/database/task.ts`.
 - UI reads use Dexie's `useLiveQuery`; writes go through helpers in `src/utils/database/*` so views update reactively.
 - Theme hues live in `localStorage` (`taski-theme-hues`); dark mode stays in the `darkMode` cookie. Storage-blocked and upgrade events show a reload notice.
@@ -77,7 +77,7 @@ bun test
 src/
 ├─ main.tsx                 # providers, jalaliday registration
 ├─ app_router.tsx           # routes
-├─ pages/                   # login, calendar, settings
+├─ pages/                   # calendar, settings
 ├─ components/
 │  ├─ UI/                   # reusable controls
 │  ├─ cell/                 # day/week/month calendar grid
@@ -89,7 +89,7 @@ src/
 ├─ providers/               # layout, calendar, theme/toast/tooltip
 └─ utils/
    ├─ database/             # Dexie setup and CRUD helpers
-   ├─ dataModels/           # task, profile, category + reserved event/reminder/user
+   ├─ dataModels/           # task, category + reserved profile/event/reminder/user
    └─ calendar/             # calendar/date utilities
 tests/                       # Bun tests (fake IndexedDB preload)
 ```

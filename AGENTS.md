@@ -1,18 +1,19 @@
 # AGENTS.md
 
-Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend or API — `/login` only writes a local profile.
+Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend, account or sync yet; the app is implicitly single-user.
 
-> **Migration in progress.** Phases 0 and 1 are complete: React 19/Vite 6/TypeScript 5.9, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`) and the IndexedDB hardening. The app still uses react-router-dom and the in-repo UI copy. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
+> **Migration in progress.** Phases 0, 1 and 1.5 are complete: React 19/Vite 6/TypeScript 5.9, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`), storage hardening and a clean `TaskiDB` schema without a profile table. The app still uses react-router-dom and the in-repo UI copy. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
 
 ## Refactor status
 
 - **Phase 0 — done:** React 19, Vite 6, TypeScript 5.9, `vite-plugin-pwa` 0.21, React dedupe, kitty v0.2.0 pinned, `typecheck`/`test` scripts.
-- **Phase 1 — done:** Dexie schema v2, range queries + day grouping, profile upsert, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
+- **Phase 1 — done:** range queries + day grouping, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
+- **Phase 1.5 — done:** clean `TaskiDB` v1, dropped the unused `profile` table/login/profile settings, removed the legacy theme migration.
 - **Next — Phase 2:** kitty providers and component swaps, delete the in-repo copies, migrate SCSS imports to `kitty/scss/*`, remove the `/app` demo.
 - **Phase 3:** wouter routing, zustand stores (preferences, task dialog, active panel), 3-tier responsive AppShell (rail on desktop/tablet, bottom nav + overlay panels on phone).
-- **Phase 4:** ACell grid refactor — one range query, straight month-cell counts, split month vs day/week, apply the same pattern to ScheduleView, DatePicker badges and SearchBar.
+- **Phase 4:** ACell grid refactor — straight month-cell counts, split month vs day/week, apply the same pattern to ScheduleView, DatePicker badges and SearchBar.
 - **Phase 5:** fix the Jalali/Gregorian picker bug, all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
-- **Feature roadmap:** P1 data safety (export/import, undo, recurring, category CRUD, search), P2 reminders/PWA, P3 calendar polish/i18n, P4 events/ICS/sync. Details in `docs/REFACTOR_PLAN.md`.
+- **Feature roadmap:** P1 data safety (export/import, undo, recurring, category CRUD, search), P2 reminders/PWA, P3 calendar polish/i18n, P4a events/ICS, P4b sync/account. Details in `docs/REFACTOR_PLAN.md`.
 
 Locked decisions: harden IndexedDB broadly; conflicts are per category; theme hues in `localStorage` and dark mode in the kitty cookie; kitty is a pinned `git+https` snapshot; keep the custom rail/logo but make it responsive; wouter owns URL state; zustand only for UI/preferences; replace every component kitty already exports.
 
@@ -30,7 +31,7 @@ Run from `packages/taski` unless noted.
 ## App structure
 
 - `src/main.tsx`: registers `jalaliday` on dayjs, then mounts the provider stack (Theme → Toast → Tooltip → Popup → Dialog → BrowserRouter → Calendar) and `src/app_router.tsx`. Target: kitty providers + wouter; see `docs/REFACTOR_PLAN.md`.
-- Real app: `/dashboard/calendar/:mode/:day`, where `mode` is `day | week | month | schedule` and `day` is **Gregorian** `YYYY-MM-DD`. Also `/dashboard/setting` and `/login`.
+- Real app: `/dashboard/calendar/:mode/:day`, where `mode` is `day | week | month | schedule` and `day` is **Gregorian** `YYYY-MM-DD`. Also `/dashboard/setting`. There is no `/login`.
 - `*` redirects to today's day view. `/app` renders `src/App.tsx`, which is a demo harness; it will be removed in the refactor.
 - Calendar flow: `pages/calendar/Calendar.tsx` → `components/cell/ACell.tsx` for day/week/month, and `components/schedule/ScheduleView.tsx` for the monthly agenda. Tasks are read once per visible range and grouped by `taskDayKey`; `ACell`'s markup is still the next grid refactor.
 - Task dialogs share `components/dialogs/TaskDialogHost.tsx`; task writes go through `utils/database/task.ts`.
@@ -39,19 +40,20 @@ Run from `packages/taski` unless noted.
 
 ## IndexedDB / Dexie
 
-- Single DB named **`TodoDB`**, defined in `src/utils/database/database.ts` (tables `tasks`, `profile`, `category`; schema version 2). Tasks are indexed by `startTime`, `endTime`, `categoryId`; the profile singleton uses key `1` (the table keeps `++id` because Dexie cannot change the primary key).
+- Single DB named **`TaskiDB`**, defined in `src/utils/database/database.ts` (tables `tasks`, `category`; schema version 1, no profile table). Tasks are indexed by `startTime`, `endTime`, `categoryId`.
 - Task times are stored as epoch milliseconds (`DexieTaskModel`), not `Date`. Convert at the DB boundary with `convertToTaskModel` / `convertToDexieTaskModel` in `src/utils/database/task.ts`.
 - Read calendar tasks through `readTasksInRange` / `readTasksForDays`; they include tasks that started earlier and overlap the range, and group multi-day tasks on every overlapping day. Don't reintroduce the old `[startTime+endTime]` between-query or per-day loops.
 - Conflicts are per non-null `categoryId`, timed tasks only; uncategorized and all-day tasks never conflict. Enforce on create and update (exclude the edited id).
-- `db.on("populate")` seeds sample profile/categories/tasks on first open with awaited `bulkAdd`; `populate` is idempotent. To reset during development, delete the `TodoDB` database in DevTools → Application → IndexedDB. Schema changes need `this.version(n).stores(...)` plus migration tests.
+- `db.on("populate")` seeds sample categories/tasks on first open with awaited `bulkAdd`; `populate` is idempotent. To reset during development, delete `TaskiDB` in DevTools → Application → IndexedDB. The legacy `TodoDB` is not migrated; delete it once manually. Schema changes need `this.version(n).stores(...)` plus migration tests.
 - UI reads use Dexie's `useLiveQuery`; writes go through helpers in `src/utils/database/*` so the UI updates reactively. One live query per visible range.
-- Theme hues live in `localStorage` (`taski-theme-hues`); dark mode stays in the `darkMode` cookie. `ThemeProvider` migrates the legacy `profile.preference` hues once. Don't add new preferences to `profile.preference`.
-- There is no top-level await anymore; don't reintroduce it. `navigator.storage.persist()`, `versionchange`/`blocked` notices and the root error boundary are part of the storage safety net.
+- Theme hues live in `localStorage` (`taski-theme-hues`); dark mode stays in the `darkMode` cookie. There is no profile preference anymore.
+- There is no top-level await; don't reintroduce it. `navigator.storage.persist()`, `versionchange`/`blocked` notices and the root error boundary are part of the storage safety net.
 
 ## Reserved domain models
 
 - `src/utils/dataModels/event.ts`, `reminder.ts`, `user.ts`, and `test.json` are intentional scaffolding for planned Events, Reminders, and user sync. Do not delete them as dead code.
-- Login/sync across browsers is deferred. When implementing those features, first normalize the models to the Dexie conventions (`id`, epoch-millisecond persisted timestamps, consistent tags) and plan stable IDs for sync.
+- `src/utils/dataModels/profile.ts` is a **type-only reserved model** for the future sync/account phase; there is no profile table today.
+- Login/sync across browsers is deferred to P4b. When implementing it, add a real account/profile table, normalize the models to the Dexie conventions (`id`, epoch-millisecond persisted timestamps, consistent tags) and plan stable IDs (UIDs) for sync.
 - Reminder delivery is planned for foreground OS notifications while the PWA is open; no notification backend exists.
 
 ## Calendar/date gotchas

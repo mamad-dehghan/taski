@@ -15,11 +15,11 @@ Read first:
 
 ## Migration status
 
-Phase 0 and Phase 1 are complete: React 19, Vite 6, TypeScript 5.9, kitty **v0.2.0** (`git+…#8b2b8d7`), and the Dexie schema v2/storage hardening. The app still uses react-router-dom and the in-repo `src/components/UI/*` copy.
+Phase 0, Phase 1 and Phase 1.5 are complete: React 19, Vite 6, TypeScript 5.9, kitty **v0.2.0** (`git+…#8b2b8d7`), storage hardening and a clean `TaskiDB` schema without a profile table. The app still uses react-router-dom and the in-repo `src/components/UI/*` copy.
 
 Remaining phases:
 
-- kitty providers/components replace the in-repo copies, wouter replaces react-router-dom, zustand for UI/preferences, responsive AppShell, ACell grid refactor, then cleanup.
+- kitty providers/components replace the in-repo copies, wouter replaces react-router-dom, zustand for UI/preferences, responsive AppShell, ACell grid refactor, then cleanup. Sync/account is P4b.
 
 Do not half-migrate: if a change touches a target area, either finish that slice or follow the plan phase.
 
@@ -42,14 +42,14 @@ bun test           # Bun test runner, tests/ directory
 ## Source map
 
 - `src/main.tsx` — dayjs + `jalaliday`, providers, router mount.
-- `src/app_router.tsx` — routes (`/login`, `/dashboard/calendar/:mode/:day`, `/dashboard/setting`, catch-all).
-- `src/pages/` — `login`, `calendar`, `setting`.
+- `src/app_router.tsx` — routes (`/dashboard/calendar/:mode/:day`, `/dashboard/setting`, catch-all).
+- `src/pages/` — `calendar`, `setting`. There is no login page.
 - `src/components/cell/ACell.tsx` — day/week/month grid; replaced by the Phase 4 grid.
 - `src/components/schedule/ScheduleView.tsx` — monthly agenda.
 - `src/components/datePicker|timePicker|DateAndTimePicker/` — app-specific pickers; keep after kitty migration.
 - `src/components/dialogs/` — add/edit/show task dialogs + `TaskDialogHost`.
 - `src/utils/database/` — Dexie setup and CRUD.
-- `src/utils/dataModels/` — task, profile, category; event/reminder/user are reserved.
+- `src/utils/dataModels/` — task, category; profile is type-only reserved for P4b; event/reminder/user are reserved.
 - `src/utils/calendar/` — day/week/month builders and route date parsing.
 - `src/providers/layout/` — header, sidebar, panels, search.
 - `src/providers/storage/StorageNotice.tsx` — database upgrade/blocking notice.
@@ -58,17 +58,17 @@ bun test           # Bun test runner, tests/ directory
 
 ## Data rules (Dexie)
 
-- DB: `TodoDB` in `src/utils/database/database.ts`; tables `tasks`, `profile`, `category` (schema v2).
+- DB: `TaskiDB` in `src/utils/database/database.ts`; tables `tasks`, `category` (schema v1). No profile table.
 - Persisted task times are epoch milliseconds; convert at the boundary with `convertToTaskModel` / `convertToDexieTaskModel`.
 - Reads use `useLiveQuery`; writes go through helpers in `src/utils/database/*`.
-- `tasks` is indexed by `startTime`, `endTime`, `categoryId`. `profile` keeps `++id` (Dexie cannot change the primary key); always use key `1`.
+- `tasks` is indexed by `startTime`, `endTime`, `categoryId`.
 - Use `readTasksInRange` / `readTasksForDays` + `taskDayKey`. They include overlapping tasks and multi-day tasks on every day. Don't query per day in a loop and don't key maps with Jalali-formatted dates.
 - Conflicts: per non-null `categoryId`, timed tasks only; all-day and uncategorized never conflict; enforce on create **and** update.
 - Seed with awaited `bulkAdd`; never `forEach(async …)`; `populate` is idempotent.
-- Profile is a singleton (`put` with `id: 1`), never auto-increment.
-- Theme hues go to `localStorage` (`taski-theme-hues`); dark mode is the `darkMode` cookie. Legacy `profile.preference` is migration-only.
+- Theme hues go to `localStorage` (`taski-theme-hues`); dark mode is the `darkMode` cookie. There is no profile preference.
 - Do not remove `navigator.storage.persist()`, `versionchange`/`blocked` handling, the storage notice or the error boundary.
 - No top-level await.
+- The old `TodoDB` is not migrated; delete it manually once. There is no login/profile until P4b.
 
 ## Calendar and date rules
 
@@ -100,7 +100,7 @@ bun test           # Bun test runner, tests/ directory
   - `usePreferencesStore` (persisted): theme hues, calendar system, week start.
   - `useTaskDialogStore`: current task + show/edit mode; one dialog host in `AppLayout`.
   - `useUiStore`: active side panel.
-- Do not move tasks/categories/profile into zustand.
+- Do not move tasks/categories into zustand.
 
 ## Responsive shell
 
@@ -112,7 +112,7 @@ bun test           # Bun test runner, tests/ directory
 
 ## Calendar grid (target)
 
-- Data-first: `readTasksInRange` → `groupTasksByDay` → render.
+- Data-first: `readTasksForDays` → render.
 - `MonthGrid`/`MonthCell`: CSS grid; at most two task titles + one `+N`; no `reduceRight`, `Wrap`, or per-task "and N other" strings.
 - `TimeGrid`/`DayColumn`/`TaskBlock`: positions via `--start`/`--duration`; fix the old 10-day divisor to 24h.
 - Never index into a stale task matrix; `tasksByDay.get(day) ?? []`.

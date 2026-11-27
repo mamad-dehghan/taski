@@ -1,6 +1,6 @@
 # Taski refactor plan
 
-Status: **Phases 0 and 1 complete** — toolchain upgraded and storage hardened. Next: Phase 2 kitty UI wiring.
+Status: **Phases 0, 1 and 1.5 complete** — toolchain upgraded, storage hardened, and the DB reset to a clean `TaskiDB` schema without a profile table. Next: Phase 2 kitty UI wiring.
 
 Decisions locked:
 
@@ -52,20 +52,19 @@ Acceptance met: `bun run typecheck` = 0 errors, `bun run build` succeeds, `bun t
 
 Status: **done**.
 
-### Schema v2 (`src/utils/database/database.ts`)
+### Schema (final after Phase 1.5)
 
 ```ts
-this.version(2).stores({
+super("TaskiDB");
+this.version(1).stores({
   tasks: "++id, startTime, endTime, categoryId",
-  profile: "++id",            // Dexie cannot change the primary key; key 1 is enforced
   category: "++id, title",
 });
 ```
 
-- Table names stay `tasks`, `profile`, `category`.
-- The v1 → v2 upgrade keeps data and normalizes the profile to key `1`.
-- `profile` keeps `++id` because Dexie rejects changing the primary key; the app always reads/writes key `1`.
-- No `&title` unique index: existing duplicates would block upgrades. Uniqueness is checked in a transaction.
+- Tables are `tasks` and `category`; there is no profile table.
+- The previous v1/v2 `TodoDB` is intentionally not migrated. The app opens a fresh `TaskiDB`; delete the old `TodoDB` once in DevTools.
+- No `&title` unique index: uniqueness is checked in a transaction.
 - The old `[startTime+endTime]` index is gone; code uses the new indexes.
 
 ### Queries (`src/utils/database/task.ts`)
@@ -76,12 +75,10 @@ this.version(2).stores({
 - One `useLiveQuery` per visible range in `ACell`, `ScheduleView`, `DatePicker` badges and `CalendarPanel`.
 - Date picker badges are live and derive from the same range map.
 
-### Seed and profile
+### Seed
 
 - Seed uses awaited `bulkAdd`; `populate` is idempotent and only runs on a fresh database.
-- Profile is a singleton at key `1`; `createProfile` is an upsert preserving the existing preference, `updateProfile` is awaited.
-- `readProfile` returns `undefined` or the row; settings use `useLiveQuery`.
-- Login is an upsert; logging in again no longer throws `ConstraintError`.
+- The seed contains categories and tasks only.
 - Writes surface errors through the existing toast system.
 
 ### Conflict rule (per category)
@@ -95,7 +92,7 @@ this.version(2).stores({
 
 - Hues → `localStorage` under `taski-theme-hues`.
 - Dark mode → the `darkMode` cookie.
-- One-time migration from `profile.preference` when storage is empty.
+- No profile preference migration; profile is gone.
 - Top-level await and the Vite top-level-await workaround are gone.
 
 ### Robustness
@@ -107,17 +104,32 @@ this.version(2).stores({
 
 ### Tests (`bun test` + `fake-indexeddb`)
 
-- v1 → v2 migration keeps tasks/profile/categories and normalizes the profile key.
+- `TaskiDB` has only `tasks` and `category`; no profile table.
 - Seed runs once / populates on open.
-- Profile upsert, preference preservation and missing-profile update.
 - Duplicate category rejection and id lookup.
 - Range query includes overlapping tasks and excludes boundary tasks.
 - Multi-day grouping and empty days.
 - Per-category conflicts, all-day exclusion and self-edit.
-- Theme storage round-trip, invalid storage and legacy preference parsing.
+- Theme storage round-trip and invalid storage.
 - Storage event dispatch.
 
-Acceptance met: reload persistence, v1 migration, multi-day tasks visible on every day, no duplicate/conflicting writes, `bun test` green, `typecheck` 0, build clean.
+Acceptance met: reload persistence, multi-day tasks visible on every day, no duplicate/conflicting writes, `bun test` green, `typecheck` 0, build clean.
+
+## Phase 1.5 — clean schema reset
+
+Status: **done**.
+
+- New database name **`TaskiDB`**, version 1, with only `tasks` and `category`.
+- Dropped the unused profile table and all profile/login/account UI:
+  - `Login` page and `/login` route
+  - sidebar account menu and login entry
+  - `ProfileSection` in settings
+  - profile DB helpers and tests
+- Removed the legacy `profile.preference` theme migration.
+- No data migration: the old `TodoDB` is ignored and can be deleted manually.
+- `src/utils/dataModels/profile.ts` remains as a type-only reserved model for P4b.
+
+Acceptance met: fresh browser DB `TaskiDB` contains only `category`/`tasks`; 3 categories and 5 tasks seeded; `/login` redirects to today; no console errors.
 
 ## Phase 2 — kitty wiring
 
@@ -171,7 +183,6 @@ Acceptance: all four views, task dialogs, settings, dark mode, hue changes, menu
 
 ```tsx
 <Switch>
-  <Route path="/login" component={Login} />
   <Route>
     <AppLayout>
       <Switch>
@@ -196,7 +207,7 @@ Acceptance: all four views, task dialogs, settings, dark mode, hue changes, menu
 2. `useTaskDialogStore`: `task`, `mode` (`show | edit | null`), `openShow`, `openEdit`, `close`. One `<TaskDialogHost>` in `AppLayout`; delete ref plumbing and per-view hosts.
 3. `useUiStore`: `activePanel` (`calendar | categories | null`), no persistence.
 
-Do not move tasks/categories/profile into zustand; Dexie + `useLiveQuery` stays the data layer.
+Do not move tasks/categories into zustand; Dexie + `useLiveQuery` stays the data layer.
 
 ### Responsive AppShell
 
@@ -227,9 +238,7 @@ Goal: replace the heavy ACell markup with a data-first grid; apply the same patt
 ### Data
 
 ```ts
-const range = visibleRange(mode, day);
-const tasks = useLiveQuery(() => readTasksInRange(range.start, range.end), [range.start, range.end]) ?? [];
-const tasksByDay = groupTasksByDay(tasks, range);
+const tasksByDay = useLiveQuery(() => readTasksForDays(days), [days]) ?? new Map();
 const categories = useCategoriesById(); // one live query
 ```
 
@@ -288,14 +297,16 @@ QA matrix: 4 views × Jalali/Gregorian dates × light/dark × add/edit/delete/al
 | P1 — data safety & core UX | JSON export/import (versioned), undo delete via toast action, recurring tasks (`daily/weekly/monthly` + interval/until), category CRUD with reassignment, search results that navigate to tasks |
 | P2 — reminders & PWA | per-task reminders + foreground Notification API, install/update prompts, offline fallback page, quick-add FAB |
 | P3 — calendar polish | drag/drop + resize, real day/week timeline with current-time indicator and overlap columns, fa/en i18n + RTL, Jalali/Gregorian toggle, keyboard shortcuts/a11y audit |
-| P4 — bigger | separate `EventModel`, ICS import/export, stable UUIDs, optional sync/accounts (normalize reserved event/reminder/user models first) |
+| P4a — events & export | separate `EventModel`, ICS import/export |
+| P4b — sync/account | stable UUIDs, `account` table (uid, name, email, avatar, timestamps), backend, auth. Normalize the reserved event/reminder/user models first |
 
 ## Risks / open items
 
 - Kitty is pinned at v0.2.0; bumping requires a kitty push + reinstall in taski.
 - Git install needs network on a clean install; use the tarball fallback if offline installs are mandatory.
 - React 19 upgrade verified in Phase 0/1 (build, typecheck, runtime smoke); watch formik/dexie-react-hooks peer issues as the UI migrates.
-- `profile` must keep `++id`; Dexie cannot change the primary key to a fixed `id`. Key `1` is enforced by the helpers.
-- IndexedDB migration is covered by a v1 fixture test; still test against a real browser DB before release.
+- `TaskiDB` is a fresh v1 database; the old `TodoDB` is not migrated and remains orphaned until manually deleted.
+- There is no profile/login until P4b. `profile.ts` is type-only reserved.
+- Storage tests use `fake-indexeddb`; test a real browser DB before release.
 - kitty `Modal` uses `document.startViewTransition`; keep a fallback for unsupported browsers.
 - Tests run with `bun test`; `bunfig.toml` preloads `fake-indexeddb`.
