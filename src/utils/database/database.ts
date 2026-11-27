@@ -1,10 +1,8 @@
 import Dexie, {Table} from 'dexie';
 import {DexieTaskModel} from "../dataModels/task";
-import {DexieProfileModel} from "../dataModels/profile";
 import {CategoryModel} from "../dataModels/category";
 
 type SampleDataType = {
-    profile: DexieProfileModel,
     categories: CategoryModel[],
     tasks: DexieTaskModel[],
 }
@@ -18,7 +16,6 @@ enum Time {
 }
 
 const sampleData: SampleDataType = {
-    profile: {name: "Guest", preference: '{}'},
     categories: [
         {id: 1, title: "work", color: "#138433", description: "for work"},
         {id: 2, title: "business", color: "#138433", description: "for work"},
@@ -33,45 +30,22 @@ const sampleData: SampleDataType = {
     ]
 }
 
-export class TodoDB extends Dexie {
+export class TaskiDB extends Dexie {
     tasks!: Table<Omit<DexieTaskModel, "id">, number>;
-    profile!: Table<DexieProfileModel, number>;
     category!: Table<Omit<CategoryModel, "id">, number>;
 
-    constructor(name = "TodoDB", seed = true) {
+    constructor(name = "TaskiDB", seed = true) {
         super(name);
         this.version(1).stores({
-            tasks: '++id, [startTime+endTime]',
-            profile: '++id',
-            category: '++id, title'
-        });
-        this.version(2).stores({
             tasks: '++id, startTime, endTime, categoryId',
-            // Dexie cannot change the primary key from ++id to id; keep ++id and always use key 1.
-            profile: '++id',
             category: '++id, title'
-        }).upgrade(async tx => {
-            const profile = tx.table<DexieProfileModel>("profile");
-            const keys = await profile.toCollection().primaryKeys();
-            const [firstKey, ...extraKeys] = keys;
-
-            for (const key of extraKeys)
-                await profile.delete(key);
-
-            if (firstKey !== undefined && firstKey !== 1) {
-                const first = await profile.get(firstKey);
-                if (first) {
-                    await profile.delete(firstKey);
-                    await profile.put({...first, id: 1} as DexieProfileModel);
-                }
-            }
         });
         if (seed)
             this.on("populate", () => populate(this));
     }
 }
 
-export const db = new TodoDB();
+export const db = new TaskiDB();
 
 export const STORAGE_EVENT = "taski:storage";
 
@@ -94,11 +68,10 @@ db.on("blocked", () => notifyStorage({type: "blocked"}));
 if (typeof navigator !== "undefined" && navigator.storage?.persist)
     void navigator.storage.persist().catch(() => undefined);
 
-export async function populate(database: TodoDB = db) {
-    if (await database.profile.get(1))
+export async function populate(database: TaskiDB = db) {
+    if (await database.category.count() || await database.tasks.count())
         return
 
-    await database.profile.put({...sampleData.profile, id: 1} as DexieProfileModel & {id: number});
     await database.category.bulkAdd(sampleData.categories);
     await database.tasks.bulkAdd(sampleData.tasks);
 }

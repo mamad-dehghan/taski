@@ -42,19 +42,3 @@ export const writeThemeHues = (hues: StoredThemeHues, storage?: StorageLike): vo
         // storage can be unavailable or full; defaults still render
     }
 }
-
-export const parsePreferenceHues = (preference?: string): Partial<StoredThemeHues> => {
-    if (!preference)
-        return {}
-
-    try {
-        const parsed = JSON.parse(preference);
-        return {
-            ...(isHue(parsed?.primary) ? {primary: parsed.primary} : {}),
-            ...(isHue(parsed?.secondary) ? {secondary: parsed.secondary} : {}),
-            ...(isHue(parsed?.tertiary) ? {tertiary: parsed.tertiary} : {}),
-        }
-    } catch {
-        return {}
-    }
-}

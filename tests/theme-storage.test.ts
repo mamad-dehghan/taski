@@ -1,6 +1,5 @@
 import {describe, expect, it} from "bun:test";
 import {
-    parsePreferenceHues,
     readThemeHues,
     THEME_STORAGE_KEY,
     writeThemeHues,
@@ -35,12 +34,5 @@ describe("theme storage", () => {
 
         storage.setItem(THEME_STORAGE_KEY, '{"primary":361,"secondary":200,"tertiary":300}');
         expect(readThemeHues(storage)).toBeUndefined();
-    });
-
-    it("reads only valid hues from the legacy profile preference", () => {
-        expect(parsePreferenceHues('{"primary":100,"secondary":"bad","tertiary":300}'))
-            .toEqual({primary: 100, tertiary: 300});
-        expect(parsePreferenceHues("not-json")).toEqual({});
-        expect(parsePreferenceHues(undefined)).toEqual({});
     });
 });

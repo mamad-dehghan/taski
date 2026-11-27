@@ -7,8 +7,7 @@ import {Tooltip} from "../../components/UI/tooltip/Tooltip";
 import {AppSidePanel} from "./app_side_panel";
 import classNames from "classnames";
 import {useNavigate} from "react-router-dom";
-import {Menu} from "../../components/UI/menu/menu";
-import {Calendar, FadersHorizontal, Gear, Moon, Rows, SpotifyLogo, SunDim, UserCircle} from "@phosphor-icons/react";
+import {Calendar, FadersHorizontal, Gear, Moon, Rows, SunDim} from "@phosphor-icons/react";
 
 type props = {}
 
@@ -19,7 +18,6 @@ export enum panels {
 
 export const AppSidebar = ({}: props) => {
     const navigate = useNavigate()
-    const [profileMenu, setProfileMenu] = useState<HTMLElement | undefined>(undefined)
     const [activePanel, setActivePanel] = useState<panels | undefined>(undefined)
     const onsideItemClick = (item: panels) => () =>
         setActivePanel(prevState => {
@@ -34,54 +32,6 @@ export const AppSidebar = ({}: props) => {
             <div className="app-side-menu">
                 <div className="top-section">
                     <img alt={"logo"} src={TaskiLogo} className="taski-logo" />
-                    <Tooltip title="account">
-                        <IconButton
-                            dataFocused={Boolean(profileMenu)}
-                            onClick={e => setProfileMenu(e.currentTarget)}
-                            Icon={UserCircle}
-                            fill={fillOptions.link}
-                            enable={false} />
-                    </Tooltip>
-                    {
-                        profileMenu ?
-                            <Menu id={"profile-popup"}
-                                  hideLeadingIcon
-                                  compact
-                                  fitContent
-                                  onClose={() => setProfileMenu(undefined)}
-                                  items={[{
-                                      title: "edit profile",
-                                      onClick: () => {
-                                      },
-                                  }, "separator", {
-                                      type: "nested",
-                                      title: "logout",
-                                      subMenu: [{
-                                          title: "in 1 top",
-                                          onClick: () => {
-                                          }
-                                      }, {
-                                          title: "in 1 center",
-                                          onClick: () => {
-                                          }
-                                      }, {
-                                          type: "nested",
-                                          title: "in 1 bottom",
-                                          subMenu: [{
-                                              title: "in 2 top",
-                                              onClick: () => {
-                                              }
-                                          }, {
-                                              title: "in 2 bottom",
-                                              onClick: () => {
-                                              }
-                                          }]
-                                      }]
-                                  }]}
-                                  targetEl={profileMenu.getBoundingClientRect()}
-                                  open={true} />
-                            : undefined
-                    }
                 </div>
                 <div className="center-section">
                     <Tooltip title="calendar">
@@ -105,10 +55,6 @@ export const AppSidebar = ({}: props) => {
                     <Tooltip title="calendar">
                         <IconButton onClick={() => navigate("/dashboard/calendar/month/2023-12-20")}
                                     Icon={FadersHorizontal} fill={fillOptions.link}
-                                    enable={false} />
-                    </Tooltip>
-                    <Tooltip title="login">
-                        <IconButton onClick={() => navigate("/login")} Icon={SpotifyLogo} fill={fillOptions.link}
                                     enable={false} />
                     </Tooltip>
                     <Tooltip title="settings">

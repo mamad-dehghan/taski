@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it} from "bun:test";
-import {TodoDB} from "../src/utils/database/database";
+import {TaskiDB} from "../src/utils/database/database";
 import {
     createTaskInDatabase,
     readTasksForDays,
@@ -10,10 +10,10 @@ import {
 import {TaskModel} from "../src/utils/dataModels/task";
 
 let counter = 0;
-let tracked: TodoDB[] = [];
+let tracked: TaskiDB[] = [];
 
 const makeDb = () => {
-    const database = new TodoDB(`TodoDB-task-test-${process.pid}-${counter++}`, false);
+    const database = new TaskiDB(`TaskiDB-task-test-${process.pid}-${counter++}`, false);
     tracked.push(database);
     return database;
 };

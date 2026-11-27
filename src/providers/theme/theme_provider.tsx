@@ -14,8 +14,7 @@ import "./typography.scss";
 import "./palette.scss";
 import './index.scss'
 import {getCookie, setCookie} from "typescript-cookie";
-import {readProfile} from "../../utils/database/profile";
-import {defaultThemeHues, parsePreferenceHues, readThemeHues, writeThemeHues} from "./storage";
+import {defaultThemeHues, readThemeHues, writeThemeHues} from "./storage";
 
 export type themeT = {
     "--primary-hue": number;
@@ -65,35 +64,6 @@ export const ThemeProvider = ({children, modify = {}, forceDarkMode}: themeProvi
             tertiary: theme["--tertiary-hue"],
         });
     }, [theme]);
-
-    useEffect(() => {
-        if (storedTheme)
-            return
-
-        let cancelled = false;
-        readProfile()
-            .then(profile => {
-                if (cancelled || !profile)
-                    return
-
-                const migrated = parsePreferenceHues(profile.preference);
-                const nextTheme: Partial<themeT> = {};
-                if (migrated.primary !== undefined)
-                    nextTheme["--primary-hue"] = migrated.primary;
-                if (migrated.secondary !== undefined)
-                    nextTheme["--secondary-hue"] = migrated.secondary;
-                if (migrated.tertiary !== undefined)
-                    nextTheme["--tertiary-hue"] = migrated.tertiary;
-
-                if (Object.keys(nextTheme).length)
-                    setNewTheme(nextTheme);
-            })
-            .catch(() => undefined);
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
 
     useEffect(() => {
         setCookie("darkMode", darkMode, {expires: 365, path: "/"})

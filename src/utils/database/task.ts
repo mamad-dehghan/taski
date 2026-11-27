@@ -1,4 +1,4 @@
-import {db, TodoDB} from "./database";
+import {db, TaskiDB} from "./database";
 import {DexieTaskModel, TaskModel} from "../dataModels/task";
 import dayjs from "dayjs";
 
@@ -35,7 +35,7 @@ export const taskDayKey = (date: Date) => dayjs(date).format("YYYY-MM-DD");
 export const readTasksInRange = async (
     startTime: Date,
     endTime: Date,
-    database: TodoDB = db
+    database: TaskiDB = db
 ): Promise<TaskRow[]> => {
     return database.tasks
         .where("startTime")
@@ -46,7 +46,7 @@ export const readTasksInRange = async (
 
 export const readTasksForDays = async (
     days: Date[],
-    database: TodoDB = db
+    database: TaskiDB = db
 ): Promise<Map<string, TaskModel[]>> => {
     const result = new Map<string, TaskModel[]>();
     if (!days.length)
@@ -71,7 +71,7 @@ export const readTasksForDays = async (
     return result;
 }
 
-export const deleteTaskInDatabase = async (id: number, database: TodoDB = db): Promise<number> => {
+export const deleteTaskInDatabase = async (id: number, database: TaskiDB = db): Promise<number> => {
     const task = await database.tasks.get(id)
     if (!task)
         throw new Error("Task not found.")
@@ -81,7 +81,7 @@ export const deleteTaskInDatabase = async (id: number, database: TodoDB = db): P
 
 export const createTaskInDatabase = async (
     task: Omit<TaskModel, "id">,
-    database: TodoDB = db
+    database: TaskiDB = db
 ): Promise<number> => {
     const conflictTask = await getConflictTask(task, undefined, database)
     if (conflictTask) {
@@ -92,7 +92,7 @@ export const createTaskInDatabase = async (
 
 export const updateTaskInDatabase = async (
     {id, ...task}: TaskModel,
-    database: TodoDB = db
+    database: TaskiDB = db
 ): Promise<TaskModel> => {
     const conflictTask = await getConflictTask(task, id, database)
     if (conflictTask) {
@@ -108,31 +108,31 @@ export const updateTaskInDatabase = async (
 export const updateTaskDoneInDatabase = async (
     id: number,
     isDone: boolean,
-    database: TodoDB = db
+    database: TaskiDB = db
 ): Promise<void> => {
     const updated = await database.tasks.update(id, {isDone})
     if (!updated)
         throw new Error("Task not found.")
 }
 
-export const readAllTaskFromDatabase = async (database: TodoDB = db): Promise<TaskRow[]> => {
+export const readAllTaskFromDatabase = async (database: TaskiDB = db): Promise<TaskRow[]> => {
     return database.tasks.toArray() as unknown as Promise<TaskRow[]>
 }
 
-export const readDayTasksFromDatabase = async (day: Date, database: TodoDB = db): Promise<TaskRow[]> => {
+export const readDayTasksFromDatabase = async (day: Date, database: TaskiDB = db): Promise<TaskRow[]> => {
     const start = dayjs(day).startOf("day").toDate();
     const end = dayjs(day).startOf("day").add(1, "day").toDate();
     return readTasksInRange(start, end, database);
 }
 
-export const readDayTasksCountFromDatabase = async (day: Date, database: TodoDB = db): Promise<number> => {
+export const readDayTasksCountFromDatabase = async (day: Date, database: TaskiDB = db): Promise<number> => {
     return (await readDayTasksFromDatabase(day, database)).length;
 }
 
 const getConflictTask = async (
     task: Pick<TaskModel, "startTime" | "endTime" | "categoryId" | "isAllDay">,
     excludeId: number | undefined,
-    database: TodoDB
+    database: TaskiDB
 ): Promise<TaskRow | undefined> => {
     if (!task.categoryId || task.isAllDay)
         return undefined
