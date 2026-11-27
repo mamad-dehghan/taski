@@ -1,37 +1,30 @@
-import {DexieProfileModel, ProfileModel} from "../dataModels/profile";
-import {db} from "./database";
+import {DexieProfileModel} from "../dataModels/profile";
+import {db, TodoDB} from "./database";
 
-// const convertToDexieProfileModel = ({image, preference, ...profile}: ProfileModel): DexieProfileModel => {
-//     //     const reader = new FileReader();
-//     // if (image) {
-//     //
-//     //     reader.onloadend = function () {
-//     //         console.log('RESULT', reader.result)
-//     //     }
-//     //     reader.readAsDataURL(image);
-//     // }
-//     // console.log(reader)
-//
-//     return {
-//         ...profile,
-//         // image:undefined,
-//         preference: ""
-//         // image:image ? reader:undefined,
-//
-//     }
-// }
+export type StoredProfile = DexieProfileModel & { id: number };
 
-export const createProfile = (profile: Omit<DexieProfileModel, "id">) => {
-    db.profile.add(profile, 1)
+export const readProfile = async (database: TodoDB = db): Promise<StoredProfile | undefined> => {
+    const profile = await database.profile.get(1);
+    return profile ? {...profile, id: 1} : undefined;
 }
 
-export const readProfile = async (): Promise<DexieProfileModel & { id: number }> => {
-    const profile = await db.profile.toArray()
-    return {id:1,...profile[0]}
+export const createProfile = async (
+    profile: Omit<DexieProfileModel, "id">,
+    database: TodoDB = db
+): Promise<void> => {
+    const existing = await readProfile(database);
+    await database.profile.put({
+        ...profile,
+        id: 1,
+        preference: existing?.preference ?? profile.preference,
+    } as DexieProfileModel & {id: number});
 }
 
-export const updateProfile = async (profile: Partial<Omit<DexieProfileModel, "id">>) => {
-    const oldProfile = await readProfile()
-    // console.log(oldProfile)
-    db.profile.update(oldProfile.id, profile)
+export const updateProfile = async (
+    profile: Partial<Omit<DexieProfileModel, "id">>,
+    database: TodoDB = db
+): Promise<void> => {
+    const updated = await database.profile.update(1, profile);
+    if (!updated)
+        throw new Error("Profile not found.");
 }

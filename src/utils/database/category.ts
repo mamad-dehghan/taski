@@ -1,40 +1,38 @@
 import {CategoryModel} from "../dataModels/category";
-import {db} from "./database";
+import {db, TodoDB} from "./database";
 
-export const createCategory = async (category: Omit<CategoryModel, "id">) => {
-    console.log(category)
-    const existCategory = await readCategory(category.title)
-    if (existCategory)
-        throw new Error("Another category with this title exist")
-    //@ts-ignore
-    return db.category.add({...category})
+export const createCategory = async (
+    category: Omit<CategoryModel, "id">,
+    database: TodoDB = db
+) => {
+    return database.transaction("rw", database.category, async () => {
+        const existing = await database.category.where("title").equals(category.title).first();
+        if (existing)
+            throw new Error("Another category with this title exist");
+        return database.category.add({...category});
+    });
 }
 
-export const readCategory = async (title: string): Promise<CategoryModel | undefined> => {
-    const category = await db.category.where("title").equals(title).first()
-    console.log(category)
-    return category
+export const readCategory = async (
+    title: string,
+    database: TodoDB = db
+): Promise<CategoryModel | undefined> => {
+    return database.category.where("title").equals(title).first() as Promise<CategoryModel | undefined>;
 }
 
-
-export const readCategoryById = async (id?: number): Promise<CategoryModel | undefined> => {
+export const readCategoryById = async (
+    id?: number,
+    database: TodoDB = db
+): Promise<CategoryModel | undefined> => {
     if (!id)
         return undefined
-    const category = await readAllCategories()
-    return category.find(cat => cat.id === id)
+    return database.category.get(id) as Promise<CategoryModel | undefined>;
 }
 
-export const readAllCategories = async (): Promise<CategoryModel[]> => {
-    const categories = await db.category.toArray()
-    return categories
+export const readAllCategories = async (database: TodoDB = db): Promise<CategoryModel[]> => {
+    return database.category.toArray() as unknown as Promise<CategoryModel[]>;
 }
 
-// export const updateCategory = async (category: Partial<CategoryModel> & {title:string}) => {
-//     const oldCategory = await readCategory()
-//     console.log(oldCategory)
-//     db.category.update(oldCategory.id, category)
-// }
-// TODO: update task with this category
-export const deleteCategory = (id: number) => {
-    return db.category.delete(id)
+export const deleteCategory = (id: number, database: TodoDB = db) => {
+    return database.category.delete(id);
 }

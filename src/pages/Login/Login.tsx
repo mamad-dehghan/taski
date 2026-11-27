@@ -6,28 +6,32 @@ import {useNavigate} from "react-router-dom";
 import {useFormik} from "formik";
 import dayjs from "dayjs";
 import {initialLoginFormValues, LoginFormType, loginValidation} from "./loginForm.types";
-import {fillOptions} from "../../providers/theme/types";
+import {colorOptions, fillOptions} from "../../providers/theme/types";
 import "./login.scss"
 import {createProfile} from "../../utils/database/profile";
+import {useToast} from "../../utils/hooks/useToast";
 
 type props = {}
 
 export const Login = ({}: props) => {
     const navigate = useNavigate()
+    const {toast} = useToast()
     const formik = useFormik<LoginFormType>({
         initialValues: initialLoginFormValues,
         validationSchema: loginValidation,
         // isInitialValid: false,
         // validateOnMount:true,
-        onSubmit(values: LoginFormType) {
-            createProfile(values)
-            // loginApi(values)
-            //     .then(res => {
-            // one day
-            // setCookie('token', res.token, {expires: 1, path: "/"})
-            navigate(`/dashboard/calendar/week/${dayjs().format("YYYY-MM-DD")}`)
-            // })
-            // .catch(console.log)
+        onSubmit: async (values: LoginFormType) => {
+            try {
+                await createProfile(values)
+                navigate(`/dashboard/calendar/week/${dayjs().format("YYYY-MM-DD")}`)
+            } catch (error) {
+                toast(
+                    "login-error",
+                    error instanceof Error ? error.message : "Could not save profile.",
+                    colorOptions.error
+                )
+            }
         },
     })
     return (

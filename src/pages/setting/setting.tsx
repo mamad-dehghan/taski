@@ -1,5 +1,4 @@
-import React, {ChangeEvent, useCallback, useLayoutEffect, useMemo, useState} from 'react';
-import {DexieProfileModel} from "../../utils/dataModels/profile";
+import React, {useState} from 'react';
 import "./setting.scss"
 import {readProfile} from "../../utils/database/profile";
 import {ProfileSection} from "./sections/ProfileSection";
@@ -9,15 +8,10 @@ import {X} from "@phosphor-icons/react";
 import {fillOptions} from "../../providers/theme/types";
 import {FilterChip} from "../../components/UI/chip/Chip";
 import {Input} from "../../components/UI/input/Input";
+import {useLiveQuery} from "dexie-react-hooks";
 
 export const Setting = () => {
-    const [profile, setProfile] = useState<DexieProfileModel>()
-    useLayoutEffect(() => {
-        (async () => {
-            const profile = await readProfile()
-            setProfile(profile)
-        })()
-    }, []);
+    const profile = useLiveQuery(() => readProfile(), []);
     const [categoryInput, setCategoryInput] = useState<string>("")
     const [colorInput, setColorInput] = useState<string>("#fff")
     // console.log(categoryInput)

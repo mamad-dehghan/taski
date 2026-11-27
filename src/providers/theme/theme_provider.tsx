@@ -7,7 +7,6 @@ import "./palette.scss";
 import './index.scss'
 import {getCookie, setCookie} from "typescript-cookie";
 import {readProfile, updateProfile} from "../../utils/database/profile";
-import {useBeforeUnload} from "react-router-dom";
 
 export type themeT = {
     "--primary-hue": number;
@@ -59,8 +58,11 @@ export const ThemeProvider = ({children, modify = {}, forceDarkMode}: themeProvi
         }
         readProfile()
             .then(res => {
-                updateProfile({preference: JSON.stringify({...JSON.parse(res.preference), ...preferenceTheme})})
+                if (!res)
+                    return
+                void updateProfile({preference: JSON.stringify({...JSON.parse(res.preference), ...preferenceTheme})})
             })
+            .catch(() => undefined)
     }, [theme]);
     useEffect(() => {
         setCookie("darkMode", darkMode, {expires: 365, path: "/"})

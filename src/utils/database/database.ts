@@ -36,7 +36,7 @@ const sampleData: SampleDataType = {
 export class TodoDB extends Dexie {
     tasks!: Table<Omit<DexieTaskModel, "id">, number>;
     profile!: Table<DexieProfileModel, number>;
-    category!: Table<CategoryModel, number>;
+    category!: Table<Omit<CategoryModel, "id">, number>;
 
     constructor(name = "TodoDB", seed = true) {
         super(name);
@@ -77,7 +77,7 @@ export async function populate(database: TodoDB = db) {
     if (await database.profile.get(1))
         return
 
-    await database.profile.put(sampleData.profile, 1);
+    await database.profile.put({...sampleData.profile, id: 1} as DexieProfileModel & {id: number});
     await database.category.bulkAdd(sampleData.categories);
     await database.tasks.bulkAdd(sampleData.tasks);
 }
