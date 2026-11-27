@@ -33,6 +33,7 @@
     "@vitejs/plugin-react-swc": "^4.3.3",
     "classnames": "^2.3.2",
     "dayjs": "^1.11.10",
+    "fake-indexeddb": "^6.2.8",
     "prop-types": "^15.8.1",
     "sass": "^1.62.1",
     "typescript": "^5.9.3",
