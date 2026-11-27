@@ -15,11 +15,11 @@ Read first:
 
 ## Migration status
 
-Phase 0 is complete: React 19, Vite 6, TypeScript 5.9 and kitty **v0.2.0** (`git+…#8b2b8d7`) are installed, with `typecheck`/`test` scripts. The app still uses react-router-dom, the in-repo `src/components/UI/*` copy and Dexie schema v1.
+Phase 0 and Phase 1 are complete: React 19, Vite 6, TypeScript 5.9, kitty **v0.2.0** (`git+…#8b2b8d7`), and the Dexie schema v2/storage hardening. The app still uses react-router-dom and the in-repo `src/components/UI/*` copy.
 
-Target for the remaining phases:
+Remaining phases:
 
-- kitty providers/components replace the in-repo copies, wouter replaces react-router-dom, zustand for UI/preferences, Dexie schema v2, responsive AppShell.
+- kitty providers/components replace the in-repo copies, wouter replaces react-router-dom, zustand for UI/preferences, responsive AppShell, ACell grid refactor, then cleanup.
 
 Do not half-migrate: if a change touches a target area, either finish that slice or follow the plan phase.
 
@@ -52,20 +52,23 @@ bun test           # Bun test runner, tests/ directory
 - `src/utils/dataModels/` — task, profile, category; event/reminder/user are reserved.
 - `src/utils/calendar/` — day/week/month builders and route date parsing.
 - `src/providers/layout/` — header, sidebar, panels, search.
+- `src/providers/storage/StorageNotice.tsx` — database upgrade/blocking notice.
+- `src/providers/errorBoundary/ErrorBoundary.tsx` — root render fallback.
+- `tests/` — Bun tests; `bunfig.toml` preloads `fake-indexeddb`.
 
 ## Data rules (Dexie)
 
-- DB: `TodoDB` in `src/utils/database/database.ts`; tables `tasks`, `profile`, `category`.
+- DB: `TodoDB` in `src/utils/database/database.ts`; tables `tasks`, `profile`, `category` (schema v2).
 - Persisted task times are epoch milliseconds; convert at the boundary with `convertToTaskModel` / `convertToDexieTaskModel`.
 - Reads use `useLiveQuery`; writes go through helpers in `src/utils/database/*`.
-- Schema v1 → v2 (Phase 1): `tasks` indexed by `startTime`, `endTime`, `categoryId`; `profile` keyed by fixed `1`. Keep table names.
-- Range queries must include tasks that **started earlier and overlap** the range; multi-day tasks appear on every overlapping day.
-- One live query per visible range. Don't query per day in a loop.
+- `tasks` is indexed by `startTime`, `endTime`, `categoryId`. `profile` keeps `++id` (Dexie cannot change the primary key); always use key `1`.
+- Use `readTasksInRange` / `readTasksForDays` + `taskDayKey`. They include overlapping tasks and multi-day tasks on every day. Don't query per day in a loop and don't key maps with Jalali-formatted dates.
 - Conflicts: per non-null `categoryId`, timed tasks only; all-day and uncategorized never conflict; enforce on create **and** update.
-- Seed with awaited `bulkAdd`; never `forEach(async …)`.
-- Profile is a singleton (`put` key `1`), never auto-increment.
-- Theme hues go to `localStorage`; dark mode is the `darkMode` cookie (kitty owns it). Don't put UI preferences back into IndexedDB.
-- Do not remove `navigator.storage.persist()`, `versionchange`/`blocked` handling once added.
+- Seed with awaited `bulkAdd`; never `forEach(async …)`; `populate` is idempotent.
+- Profile is a singleton (`put` with `id: 1`), never auto-increment.
+- Theme hues go to `localStorage` (`taski-theme-hues`); dark mode is the `darkMode` cookie. Legacy `profile.preference` is migration-only.
+- Do not remove `navigator.storage.persist()`, `versionchange`/`blocked` handling, the storage notice or the error boundary.
+- No top-level await.
 
 ## Calendar and date rules
 

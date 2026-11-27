@@ -1,6 +1,6 @@
 # Taski refactor plan
 
-Status: **Phase 0 complete** — React 19, Vite 6, TypeScript 5.9, `vite-plugin-pwa` 0.21, kitty v0.2.0 pinned, `typecheck`/`test` scripts. Next: Phase 1 storage hardening.
+Status: **Phases 0 and 1 complete** — toolchain upgraded and storage hardened. Next: Phase 2 kitty UI wiring.
 
 Decisions locked:
 
@@ -50,79 +50,74 @@ Acceptance met: `bun run typecheck` = 0 errors, `bun run build` succeeds, `bun t
 
 ## Phase 1 — storage hardening
 
-Goal: stop data loss, make queries correct, remove startup storage coupling.
+Status: **done**.
 
 ### Schema v2 (`src/utils/database/database.ts`)
 
 ```ts
 this.version(2).stores({
   tasks: "++id, startTime, endTime, categoryId",
-  profile: "id",              // singleton, fixed key 1
+  profile: "++id",            // Dexie cannot change the primary key; key 1 is enforced
   category: "++id, title",
 });
 ```
 
-- Keep table names (`category`, not `categories`) to avoid a data migration.
-- Existing v1 data must survive. Add an upgrade test with a v1 fixture.
-- Do not add `&title` to `category`: existing duplicates would block the upgrade. Enforce uniqueness inside a read/write transaction.
-- Remove the old compound `[startTime+endTime]` dependency from code before or with the schema change.
+- Table names stay `tasks`, `profile`, `category`.
+- The v1 → v2 upgrade keeps data and normalizes the profile to key `1`.
+- `profile` keeps `++id` because Dexie rejects changing the primary key; the app always reads/writes key `1`.
+- No `&title` unique index: existing duplicates would block upgrades. Uniqueness is checked in a transaction.
+- The old `[startTime+endTime]` index is gone; code uses the new indexes.
 
 ### Queries (`src/utils/database/task.ts`)
 
-- Add `readTasksInRange(start, end)`:
-  `where("startTime").below(end).and(t => t.endTime >= start)`.
-- Group results by local day in memory: `groupTasksByDay(tasks, range)`.
-- Multi-day tasks appear on **every** overlapping day; clip time blocks to the visible day.
-- One `useLiveQuery` per visible range. Remove per-day query loops from:
-  - `components/cell/ACell.tsx`
-  - `components/schedule/ScheduleView.tsx`
-  - `components/datePicker/DatePicker.tsx` badges
-  - `providers/layout/panels/CalendarPanel.tsx`
-- Date picker badges: one range query + a `Set<"YYYY-MM-DD">` of days with tasks.
+- `readTasksInRange(start, end)` uses `startTime` and filters `endTime > start`, so tasks that started earlier still appear.
+- `readTasksForDays(days)` runs one query and returns `Map<dayKey, TaskModel[]>`; multi-day tasks appear on every overlapping day.
+- `taskDayKey(date)` is the single Gregorian `YYYY-MM-DD` key helper; never key a map with a Jalali-formatted day.
+- One `useLiveQuery` per visible range in `ACell`, `ScheduleView`, `DatePicker` badges and `CalendarPanel`.
+- Date picker badges are live and derive from the same range map.
 
 ### Seed and profile
 
-- Seed with awaited `bulkAdd`; no `forEach(async …)`.
-- Profile is a singleton: `put({id: 1, ...})`, no auto-increment.
-- `readProfile` returns `undefined`/the row, never `{id: 1, ...undefined}`.
-- `createProfile` becomes an upsert; logging in again must not throw `ConstraintError`.
-- Login profile must include `preference` or drop the field from the model; settings must not depend on it.
-- Await all writes; surface errors with a toast.
+- Seed uses awaited `bulkAdd`; `populate` is idempotent and only runs on a fresh database.
+- Profile is a singleton at key `1`; `createProfile` is an upsert preserving the existing preference, `updateProfile` is awaited.
+- `readProfile` returns `undefined` or the row; settings use `useLiveQuery`.
+- Login is an upsert; logging in again no longer throws `ConstraintError`.
+- Writes surface errors through the existing toast system.
 
 ### Conflict rule (per category)
 
-- Reject when: same non-null `categoryId`, both tasks timed (`!isAllDay`), intervals overlap.
-- Uncategorized tasks and all-day tasks never conflict.
-- Enforce on **create and update** (exclude the current task id on update).
-- Same helper used by both paths; add tests.
+- Reject when: same non-null `categoryId`, both timed (`!isAllDay`), intervals overlap.
+- Uncategorized and all-day tasks never conflict.
+- Enforced on create and update; update excludes its own id.
+- Covered by tests for same/different category, uncategorized, all-day and self-edit.
 
 ### Settings boundary
 
-- Hues → `localStorage` (zustand `persist` once Phase 3 lands; interim manual key `taski-preferences`).
-- Dark mode → kitty `darkMode` cookie.
-- One-time migration: if `profile.preference` contains hues and `localStorage` is empty, apply and save.
-- Remove top-level `await` from `src/providers/theme/theme_provider.tsx` and the top-level-await workaround in `vite.config.ts` when no longer needed.
-- Profile/categories/tasks remain in IndexedDB.
+- Hues → `localStorage` under `taski-theme-hues`.
+- Dark mode → the `darkMode` cookie.
+- One-time migration from `profile.preference` when storage is empty.
+- Top-level await and the Vite top-level-await workaround are gone.
 
 ### Robustness
 
-- `navigator.storage.persist()` after the DB opens.
-- `db.on("versionchange")` → close and show a reload notice.
-- `db.on("blocked")` → show an update notice.
-- Root error boundary around the app.
-- No unhandled promise rejections from DB writes.
+- `navigator.storage.persist()` is requested.
+- `versionchange` closes the DB and shows a reload notice; `blocked` shows an update notice.
+- Root error boundary around the router.
+- No unhandled promise rejections from storage writes.
 
 ### Tests (`bun test` + `fake-indexeddb`)
 
-- v1 → v2 migration keeps tasks/profile/categories.
-- Seed runs once and is idempotent.
-- Profile upsert and re-login.
-- Multi-day overlap range query.
-- Per-category conflict rules (create + update).
-- All-day exclusion.
-- Jalali/Gregorian date conversion regression (Phase 4 bug).
+- v1 → v2 migration keeps tasks/profile/categories and normalizes the profile key.
+- Seed runs once / populates on open.
+- Profile upsert, preference preservation and missing-profile update.
+- Duplicate category rejection and id lookup.
+- Range query includes overlapping tasks and excludes boundary tasks.
+- Multi-day grouping and empty days.
+- Per-category conflicts, all-day exclusion and self-edit.
+- Theme storage round-trip, invalid storage and legacy preference parsing.
+- Storage event dispatch.
 
-Acceptance: reload persistence, migration from an existing DB, multi-day tasks visible on every day, no duplicate/conflicting writes.
+Acceptance met: reload persistence, v1 migration, multi-day tasks visible on every day, no duplicate/conflicting writes, `bun test` green, `typecheck` 0, build clean.
 
 ## Phase 2 — kitty wiring
 
@@ -299,7 +294,8 @@ QA matrix: 4 views × Jalali/Gregorian dates × light/dark × add/edit/delete/al
 
 - Kitty is pinned at v0.2.0; bumping requires a kitty push + reinstall in taski.
 - Git install needs network on a clean install; use the tarball fallback if offline installs are mandatory.
-- React 19 upgrade verified in Phase 0 (build, typecheck, runtime smoke); watch formik/dexie-react-hooks peer issues as the UI migrates.
-- IndexedDB migration must be tested against a real v1 database, not only a fresh one.
+- React 19 upgrade verified in Phase 0/1 (build, typecheck, runtime smoke); watch formik/dexie-react-hooks peer issues as the UI migrates.
+- `profile` must keep `++id`; Dexie cannot change the primary key to a fixed `id`. Key `1` is enforced by the helpers.
+- IndexedDB migration is covered by a v1 fixture test; still test against a real browser DB before release.
 - kitty `Modal` uses `document.startViewTransition`; keep a fallback for unsupported browsers.
-- `bun test` exists; storage tests start in Phase 1.
+- Tests run with `bun test`; `bunfig.toml` preloads `fake-indexeddb`.

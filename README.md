@@ -2,7 +2,7 @@
 
 An offline-first **todo / calendar** app. Everything — profile, categories and tasks — lives in **IndexedDB**, so there is no backend, no account and no network needed after the first load. The visible calendar is Persian (Jalali), while URLs stay Gregorian.
 
-> **Refactor in progress.** The app is being migrated to the stack below, including the [kitty design system](https://github.com/mamad-dehghan/kitty) consumed as a pinned `git+` dependency (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`, v0.2.0). Migration details live in [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
+> **Refactor in progress.** Phase 0 (React 19 + kitty v0.2.0 via `git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`) and Phase 1 (IndexedDB hardening) are complete. The UI/routing migration is next. See [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
 
 ## Features
 
@@ -63,10 +63,13 @@ bun test
 
 ## Data & storage
 
-- A single IndexedDB database, **`TodoDB`**, is defined in `src/utils/database/database.ts` with three tables: `tasks`, `profile` and `category`.
+- A single IndexedDB database, **`TodoDB`**, is defined in `src/utils/database/database.ts` with three tables: `tasks`, `profile` and `category` (schema version 2).
+- Tasks are indexed by `startTime`, `endTime` and `categoryId`. Calendar views run one range query, include multi-day tasks on every overlapping day, and group results in memory.
+- The profile is a singleton stored at key `1`; category titles are unique (checked in a transaction).
 - On first run the database is seeded with a sample profile, categories and tasks. To reset, delete `TodoDB` in DevTools → Application → IndexedDB.
 - Task times are persisted as epoch milliseconds; conversions to/from the `Date`-based app model happen in `src/utils/database/task.ts`.
 - UI reads use Dexie's `useLiveQuery`; writes go through helpers in `src/utils/database/*` so views update reactively.
+- Theme hues live in `localStorage` (`taski-theme-hues`); dark mode stays in the `darkMode` cookie. Storage-blocked and upgrade events show a reload notice.
 
 ## Project structure
 
@@ -88,6 +91,7 @@ src/
    ├─ database/             # Dexie setup and CRUD helpers
    ├─ dataModels/           # task, profile, category + reserved event/reminder/user
    └─ calendar/             # calendar/date utilities
+tests/                       # Bun tests (fake IndexedDB preload)
 ```
 
 Components are folders containing a PascalCase `.tsx` file and a matching `.scss` file, imported for its side effect.

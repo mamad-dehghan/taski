@@ -2,13 +2,13 @@
 
 Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend or API — `/login` only writes a local profile.
 
-> **Migration in progress.** Phase 0 is complete: React 19, Vite 6, TypeScript 5.9 and kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`) are installed. The app still uses react-router-dom, the in-repo UI copy and Dexie schema v1. Read `docs/REFACTOR_PLAN.md` before touching routes, storage, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
+> **Migration in progress.** Phases 0 and 1 are complete: React 19/Vite 6/TypeScript 5.9, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`) and the IndexedDB hardening. The app still uses react-router-dom and the in-repo UI copy. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
 
 ## Refactor status
 
 - **Phase 0 — done:** React 19, Vite 6, TypeScript 5.9, `vite-plugin-pwa` 0.21, React dedupe, kitty v0.2.0 pinned, `typecheck`/`test` scripts.
-- **Next — Phase 1:** Dexie schema v2, range queries + day grouping, profile upsert, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
-- **Phase 2:** kitty providers and component swaps, delete the in-repo copies, migrate SCSS imports to `kitty/scss/*`, remove the `/app` demo.
+- **Phase 1 — done:** Dexie schema v2, range queries + day grouping, profile upsert, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
+- **Next — Phase 2:** kitty providers and component swaps, delete the in-repo copies, migrate SCSS imports to `kitty/scss/*`, remove the `/app` demo.
 - **Phase 3:** wouter routing, zustand stores (preferences, task dialog, active panel), 3-tier responsive AppShell (rail on desktop/tablet, bottom nav + overlay panels on phone).
 - **Phase 4:** ACell grid refactor — one range query, straight month-cell counts, split month vs day/week, apply the same pattern to ScheduleView, DatePicker badges and SearchBar.
 - **Phase 5:** fix the Jalali/Gregorian picker bug, all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
@@ -23,8 +23,8 @@ Run from `packages/taski` unless noted.
 - Install: `bun install` in this package. Each package owns its `bun.lock`; there is no root workspace, so don't install from `C:\Code\root`. Use Bun only — never run `npm install` here (it previously modified the linked kitty checkout). Do not add yarn/npm lockfiles.
 - Dev server: `bun run dev` — Vite on port **9119**, opens `/` (the app redirects to today's day view).
 - Build: `bun run build` — this only runs `vite build`; it does **not** type-check.
-- Typecheck: `bun run typecheck` (`tsc --noEmit`). It is clean as of Phase 0.
-- Tests: `bun test` (Bun's runner; a smoke test lives in `tests/`).
+- Typecheck: `bun run typecheck` (`tsc --noEmit`). It is clean.
+- Tests: `bun test` (Bun's runner; tests live in `tests/`, `bunfig.toml` preloads `fake-indexeddb`).
 - There is no lint script yet. Don't invent `npm test`/`npm run lint`; the root `eslint.config.txt` is not wired up for this package.
 
 ## App structure
@@ -32,19 +32,21 @@ Run from `packages/taski` unless noted.
 - `src/main.tsx`: registers `jalaliday` on dayjs, then mounts the provider stack (Theme → Toast → Tooltip → Popup → Dialog → BrowserRouter → Calendar) and `src/app_router.tsx`. Target: kitty providers + wouter; see `docs/REFACTOR_PLAN.md`.
 - Real app: `/dashboard/calendar/:mode/:day`, where `mode` is `day | week | month | schedule` and `day` is **Gregorian** `YYYY-MM-DD`. Also `/dashboard/setting` and `/login`.
 - `*` redirects to today's day view. `/app` renders `src/App.tsx`, which is a demo harness; it will be removed in the refactor.
-- Calendar flow: `pages/calendar/Calendar.tsx` → `components/cell/ACell.tsx` for day/week/month, and `components/schedule/ScheduleView.tsx` for the monthly agenda. `ACell` is the next grid refactor; don't add more logic to its current wrapper markup.
+- Calendar flow: `pages/calendar/Calendar.tsx` → `components/cell/ACell.tsx` for day/week/month, and `components/schedule/ScheduleView.tsx` for the monthly agenda. Tasks are read once per visible range and grouped by `taskDayKey`; `ACell`'s markup is still the next grid refactor.
 - Task dialogs share `components/dialogs/TaskDialogHost.tsx`; task writes go through `utils/database/task.ts`.
+- `src/providers/storage/StorageNotice.tsx` shows database upgrade/blocking notices; `src/providers/errorBoundary/ErrorBoundary.tsx` wraps the router.
 - `src/providers/*` holds context/provider/hook triples; `src/components/UI/*` reusable controls; `src/components/dialogs/*` task add/show/edit; `src/utils/{database,dataModels,calendar}` domain and persistence.
 
 ## IndexedDB / Dexie
 
-- Single DB named **`TodoDB`**, defined in `src/utils/database/database.ts` (tables `tasks`, `profile`, `category`; schema version 1). Target schema v2: `tasks` indexed by `startTime`, `endTime`, `categoryId`; `profile` keyed by fixed `1`; keep table names.
+- Single DB named **`TodoDB`**, defined in `src/utils/database/database.ts` (tables `tasks`, `profile`, `category`; schema version 2). Tasks are indexed by `startTime`, `endTime`, `categoryId`; the profile singleton uses key `1` (the table keeps `++id` because Dexie cannot change the primary key).
 - Task times are stored as epoch milliseconds (`DexieTaskModel`), not `Date`. Convert at the DB boundary with `convertToTaskModel` / `convertToDexieTaskModel` in `src/utils/database/task.ts`.
-- Current task queries depend on the compound index `[startTime+endTime]`; it misses tasks that started before the queried day. Phase 1 replaces these queries with `readTasksInRange` + day grouping, so don't extend the compound-index pattern.
-- `db.on("populate")` seeds sample profile/categories/tasks on first run. The current seed uses `forEach(async …)`; Phase 1 makes it awaited and idempotent. To reset during development, delete the `TodoDB` database in DevTools → Application → IndexedDB. Schema changes need `this.version(n).stores(...)` plus migration tests.
-- UI reads use Dexie's `useLiveQuery`; writes go through helpers in `src/utils/database/*` so the UI updates reactively. One live query per visible range; don't add per-day query loops.
-- Current theme storage: dark mode in the `darkMode` cookie, hues in the `profile.preference` JSON string. Target: hues in `localStorage`, dark mode cookie owned by kitty. Don't add new preferences to `profile.preference`.
-- `ThemeProvider` currently reads IndexedDB with **top-level await**; `vite.config.ts` enables top-level await. Both are scheduled for removal — don't add new top-level-await usage.
+- Read calendar tasks through `readTasksInRange` / `readTasksForDays`; they include tasks that started earlier and overlap the range, and group multi-day tasks on every overlapping day. Don't reintroduce the old `[startTime+endTime]` between-query or per-day loops.
+- Conflicts are per non-null `categoryId`, timed tasks only; uncategorized and all-day tasks never conflict. Enforce on create and update (exclude the edited id).
+- `db.on("populate")` seeds sample profile/categories/tasks on first open with awaited `bulkAdd`; `populate` is idempotent. To reset during development, delete the `TodoDB` database in DevTools → Application → IndexedDB. Schema changes need `this.version(n).stores(...)` plus migration tests.
+- UI reads use Dexie's `useLiveQuery`; writes go through helpers in `src/utils/database/*` so the UI updates reactively. One live query per visible range.
+- Theme hues live in `localStorage` (`taski-theme-hues`); dark mode stays in the `darkMode` cookie. `ThemeProvider` migrates the legacy `profile.preference` hues once. Don't add new preferences to `profile.preference`.
+- There is no top-level await anymore; don't reintroduce it. `navigator.storage.persist()`, `versionchange`/`blocked` notices and the root error boundary are part of the storage safety net.
 
 ## Reserved domain models
 
