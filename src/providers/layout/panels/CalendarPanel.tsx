@@ -2,7 +2,7 @@ import {DatePicker} from "../../../components/datePicker/DatePicker";
 import {useEffect, useState} from "react";
 import dayjs from "dayjs";
 import {TaskModel} from "../../../utils/dataModels/task";
-import {convertToTaskModel, readDayTasksFromDatabase, readTasksFromDatabase} from "../../../utils/database/task";
+import {convertToTaskModel, readDayTasksFromDatabase} from "../../../utils/database/task";
 
 export const CalendarPanel = () => {
     const [selectedDay, setSelectedDay] = useState<Date | undefined>(undefined)

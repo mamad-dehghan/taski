@@ -1,6 +1,8 @@
-import {db} from "./database";
+import {db, TodoDB} from "./database";
 import {DexieTaskModel, TaskModel} from "../dataModels/task";
 import dayjs from "dayjs";
+
+export type TaskRow = DexieTaskModel;
 
 const convertToDexieTaskModel = ({startTime, endTime, ...task}: Omit<TaskModel, "id">): Omit<DexieTaskModel, "id"> => {
     return {
@@ -23,83 +25,129 @@ export const convertToTaskModel = (
     }
 }
 
-export const deleteTaskInDatabase = async (id: number): Promise<number> => {
-    const task = await db.tasks.get(id)
-    if (!task)
-        throw new Error("Task not found.")
-    await db.tasks.delete(id)
-    return id
-};
-// TODO: avoid create when two task has override // except for daily tasks
-export const createTaskInDatabase = async (task: Omit<TaskModel, "id">): Promise<number> => {
-    const conflictTasks = await getConflictTask(task)
-    console.log(conflictTasks)
-    if (conflictTasks) {
-        throw new Error("رویداد با رویدادی دیگر تداخل دارد.", {cause: "Conflict"})
-    }
-    return await db.tasks.add(convertToDexieTaskModel(task))
+export const toTaskModel = (task: TaskRow): TaskModel => ({
+    ...convertToTaskModel(task),
+    id: task.id,
+});
+
+export const taskDayKey = (date: Date) => dayjs(date).format("YYYY-MM-DD");
+
+export const readTasksInRange = async (
+    startTime: Date,
+    endTime: Date,
+    database: TodoDB = db
+): Promise<TaskRow[]> => {
+    return database.tasks
+        .where("startTime")
+        .below(endTime.getTime())
+        .and(task => task.endTime > startTime.getTime())
+        .toArray() as unknown as Promise<TaskRow[]>;
 }
 
-export const updateTaskInDatabase = async ({id, ...task}: TaskModel): Promise<TaskModel> => {
+export const readTasksForDays = async (
+    days: Date[],
+    database: TodoDB = db
+): Promise<Map<string, TaskModel[]>> => {
+    const result = new Map<string, TaskModel[]>();
+    if (!days.length)
+        return result
+
+    const dayStarts = days.map(day => dayjs(day).startOf("day"));
+    const rangeStart = dayStarts.reduce((min, day) => day.isBefore(min) ? day : min);
+    const rangeEnd = dayStarts.reduce((max, day) => day.isAfter(max) ? day : max).add(1, "day");
+    const tasks = await readTasksInRange(rangeStart.toDate(), rangeEnd.toDate(), database);
+
+    for (const day of days) {
+        const dayStart = dayjs(day).startOf("day").valueOf();
+        const dayEnd = dayjs(day).startOf("day").add(1, "day").valueOf();
+        result.set(
+            taskDayKey(day),
+            tasks
+                .filter(task => task.startTime < dayEnd && task.endTime > dayStart)
+                .map(toTaskModel)
+        );
+    }
+
+    return result;
+}
+
+export const deleteTaskInDatabase = async (id: number, database: TodoDB = db): Promise<number> => {
+    const task = await database.tasks.get(id)
+    if (!task)
+        throw new Error("Task not found.")
+    await database.tasks.delete(id)
+    return id
+};
+
+export const createTaskInDatabase = async (
+    task: Omit<TaskModel, "id">,
+    database: TodoDB = db
+): Promise<number> => {
+    const conflictTask = await getConflictTask(task, undefined, database)
+    if (conflictTask) {
+        throw new Error("رویداد با رویدادی دیگر تداخل دارد.", {cause: "Conflict"})
+    }
+    return await database.tasks.add(convertToDexieTaskModel(task))
+}
+
+export const updateTaskInDatabase = async (
+    {id, ...task}: TaskModel,
+    database: TodoDB = db
+): Promise<TaskModel> => {
+    const conflictTask = await getConflictTask(task, id, database)
+    if (conflictTask) {
+        throw new Error("رویداد با رویدادی دیگر تداخل دارد.", {cause: "Conflict"})
+    }
     const convertedTask = convertToDexieTaskModel(task)
-    const updated = await db.tasks.update(id, convertedTask)
+    const updated = await database.tasks.update(id, convertedTask)
     if (!updated)
         throw new Error("Task not found.")
     return {id, ...task}
 }
 
-export const updateTaskDoneInDatabase = async (id: number, isDone: boolean): Promise<void> => {
-    const updated = await db.tasks.update(id, {isDone})
+export const updateTaskDoneInDatabase = async (
+    id: number,
+    isDone: boolean,
+    database: TodoDB = db
+): Promise<void> => {
+    const updated = await database.tasks.update(id, {isDone})
     if (!updated)
         throw new Error("Task not found.")
 }
 
-export const readAllTaskFromDatabase = async (): Promise<DexieTaskModel[]> => {
-    return db.tasks.toArray() as unknown as Promise<DexieTaskModel[]>
+export const readAllTaskFromDatabase = async (database: TodoDB = db): Promise<TaskRow[]> => {
+    return database.tasks.toArray() as unknown as Promise<TaskRow[]>
 }
 
-export const readTasksFromDatabase = async (startTime: Date, endTime: Date) => {
-    // console.log( await db.tasks.toArray())
-    const result = await db.tasks
-        .where("[startTime+endTime]")
-        .between([startTime.getTime(), startTime.getTime()], [endTime.getTime(), endTime.getTime()], true, true)
-        .toArray()
-    return result
+export const readDayTasksFromDatabase = async (day: Date, database: TodoDB = db): Promise<TaskRow[]> => {
+    const start = dayjs(day).startOf("day").toDate();
+    const end = dayjs(day).startOf("day").add(1, "day").toDate();
+    return readTasksInRange(start, end, database);
 }
-export const readDayTasksFromDatabase = async (day: Date) => {
-    const nextDay = dayjs(day).add(1, "day").toDate().getTime()
-    // console.log( await db.tasks.toArray())
-    const result = await db.tasks
-        .where("[startTime+endTime]")
-        .between([day.getTime(), day.getTime()], [nextDay, nextDay], true, true)
-        .toArray()
-    return result
-}
-export const readDayTasksCountFromDatabase = async (day: Date) => {
-    // console.log( await db.tasks.toArray())
-    const nextDay = dayjs(day).add(1, "day").toDate().getTime()
-    const result = await db.tasks
-        .where("[startTime+endTime]")
-        .between([day.getTime(), day.getTime()], [nextDay, nextDay], true, true)
-        .count()
-    return result
-}
-// export const getTaskDays = async (startTime: Date, endTime: Date) => {
-//     // console.log( await db.tasks.toArray())
-//     const result = await db.tasks
-//         .where("[startTime+endTime]")
-//         .between([startTime.getTime(),startTime.getTime()], [endTime.getTime(),endTime.getTime()], true, true)
-//         .toArray()
-//     return result
-// }
 
-const getConflictTask = async (task: Pick<TaskModel, "startTime" | "endTime" | "categoryId" | "isAllDay">): Promise<Omit<DexieTaskModel, "id"> | undefined> => {
+export const readDayTasksCountFromDatabase = async (day: Date, database: TodoDB = db): Promise<number> => {
+    return (await readDayTasksFromDatabase(day, database)).length;
+}
+
+const getConflictTask = async (
+    task: Pick<TaskModel, "startTime" | "endTime" | "categoryId" | "isAllDay">,
+    excludeId: number | undefined,
+    database: TodoDB
+): Promise<TaskRow | undefined> => {
     if (!task.categoryId || task.isAllDay)
         return undefined
-    return db.tasks
-        .where("[startTime+endTime]")
-        .below([task.endTime.getTime(), Infinity])
-        .and((t) => t.endTime > task.startTime.getTime())
-        // .and(findTask => findTask.categoryId === task.categoryId)
-        .first()
+
+    const start = task.startTime.getTime();
+    const end = task.endTime.getTime();
+
+    return database.tasks
+        .where("startTime")
+        .below(end)
+        .and(candidate =>
+            candidate.categoryId === task.categoryId &&
+            !candidate.isAllDay &&
+            candidate.endTime > start &&
+            (candidate as TaskRow).id !== excludeId
+        )
+        .first() as unknown as Promise<TaskRow | undefined>;
 }
