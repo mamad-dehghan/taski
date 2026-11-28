@@ -79,14 +79,14 @@ bun test           # Bun test runner, tests/ directory
 - Build URLs with `.calendar("gregory").locale("en").format("YYYY-MM-DD")`.
 - `isJalali` is currently hardcoded in `providers/calendarContext/CalendarProvider.tsx`.
 - Never mix calendar instances: don't read Jalali `year/month/date` and set them on a plain `dayjs`. Use `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; trigger buttons show 24-hour `HH:mm`, the time picker popup uses 12-hour with AM/PM.
-- DatePicker month/year use native `<select>` inside a small `GroupButton`; kitty `Select` has a 10rem minimum width and does not fit.
+- DatePicker month/year use kitty `Select` with `hideCaret` inside a small `GroupButton`; keep the app `min-width` override so it fits the picker.
 - Import Phosphor icons ending in `Icon` (`PlusCircleIcon`), not the deprecated aliases.
 - All-day tasks: normalize to start-of-day / end-of-day and require `end > start`.
 
 ## kitty rules
 
 - kitty is a React 19 design system consumed as a pinned git commit:
-  `git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122` (v0.2.0).
+  `git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867` (v0.2.0).
 - Do not edit `../kitty` from this repo. Request changes in kitty, push, then bump the pin.
 - Never run `npm install`; Bun installs a copy into `node_modules`.
 - Keep `resolve.dedupe: ["react", "react-dom"]`.

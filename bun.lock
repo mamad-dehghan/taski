@@ -11,7 +11,7 @@
         "focus-trap-react": "^10.2.3",
         "formik": "^2.4.5",
         "jalaliday": "^2.3.0",
-        "kitty": "git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122",
+        "kitty": "git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-router-dom": "^6.30.6",
@@ -728,7 +728,7 @@
 
     "jsonpointer": ["jsonpointer@5.0.1", "", {}, "sha512-p/nXbhSEcu3pZRdkW1OfJhpsVtW1gd4Wa1fnQc9YLiTfAjn0312eMKimbdIQzuZl9aa9xUGaRlP9T/CJE/ditQ=="],
 
-    "kitty": ["kitty@github:mamad-dehghan/kitty#8b2b8d7", { "dependencies": { "@phosphor-icons/react": "^2.1.7", "classnames": "^2.5.1", "react-inlinesvg": "^4.4.1", "sass": "^1.57.1", "typescript-cookie": "^1.0.6" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "mamad-dehghan-kitty-8b2b8d7"],
+    "kitty": ["kitty@github:mamad-dehghan/kitty#6962efa", { "dependencies": { "@phosphor-icons/react": "^2.1.7", "classnames": "^2.5.1", "react-inlinesvg": "^4.4.1", "sass": "^1.57.1", "typescript-cookie": "^1.0.6" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "mamad-dehghan-kitty-6962efa"],
 
     "leven": ["leven@3.1.0", "", {}, "sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A=="],
 

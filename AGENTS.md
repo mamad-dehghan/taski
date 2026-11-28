@@ -2,7 +2,7 @@
 
 Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend, account or sync yet; the app is implicitly single-user.
 
-> **Migration in progress.** Phases 0, 1, 1.5 and 2 are complete: React 19/Vite 6/TypeScript 7, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#8b2b8d7`), storage hardening, a clean `TaskiDB` schema and the kitty UI swap. The app still uses react-router-dom; wouter/zustand/responsive shell are next. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
+> **Migration in progress.** Phases 0, 1, 1.5 and 2 are complete: React 19/Vite 6/TypeScript 7, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#6962efa`), storage hardening, a clean `TaskiDB` schema and the kitty UI swap. The app still uses react-router-dom; wouter/zustand/responsive shell are next. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
 
 ## Refactor status
 
@@ -63,12 +63,12 @@ Run from `packages/taski` unless noted.
 - URL date params are always Gregorian. When navigating or building links, format with `.calendar("gregory").locale("en").format("YYYY-MM-DD")` (see `providers/layout/app_header.tsx`). Formatting a localized dayjs directly into a URL produces wrong routes.
 - `TaskModel` uses real `Date` objects; only the Dexie model uses numbers.
 - Date selection uses `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; never copy Jalali year/month/date onto a Gregorian `dayjs`. Trigger buttons show 24-hour `HH:mm`; the time picker popup uses a 12-hour clock with AM/PM.
-- The date picker month/year controls are native `<select>` elements inside a small `GroupButton`; don't replace them with kitty `Select` (its `min-width: 10rem` overflows the picker).
+- The date picker month/year controls use kitty `Select` with `hideCaret` inside a small `GroupButton`; the app overrides `Select`'s `min-width` so it fits the picker.
 - Import Phosphor icons whose names end in `Icon` (`PlusCircleIcon`, not `PlusCircle`); the old aliases are deprecated.
 
 ## Kitty dependency
 
-- Pinned: `"kitty": "git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122"` (v0.2.0). Bump deliberately; never point at a branch.
+- Pinned: `"kitty": "git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867"` (v0.2.0). Bump deliberately; never point at a branch.
 - kitty is installed as a copy in `node_modules`; this package must never modify `../kitty`.
 - Use Bun only. Never run `npm install` here.
 - Keep `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.

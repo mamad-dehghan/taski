@@ -6,7 +6,7 @@ import {useLiveQuery} from "dexie-react-hooks";
 import {readTasksForDays, taskDayKey} from "../../utils/database/task";
 import {TaskModel} from "../../utils/dataModels/task";
 import {CaretLeftIcon, CaretRightIcon} from "@phosphor-icons/react";
-import {fillOptions, GroupButton, IconButton, sizeOptions} from "kitty";
+import {fillOptions, GroupButton, IconButton, Select, sizeOptions} from "kitty";
 import "./date-picker.scss"
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 
@@ -64,15 +64,15 @@ export const DatePicker = ({ multiSelect, initial, onChange, initialDate = new D
                             Icon={CaretLeftIcon}
                             onClick={() => setDate(day => day.subtract(1, "month"))}
                         />
-                        <select
+                        <Select<number>
                             className="date-picker--select"
                             aria-label="month"
+                            hideCaret
+                            fill={fillOptions.link}
+                            options={monthDetails}
                             value={date.get('M')}
-                            onChange={event => setDate(pre => pre.set('month', +event.currentTarget.value))}>
-                            {monthDetails.map(option =>
-                                <option key={option.value} value={option.value}>{option.label}</option>
-                            )}
-                        </select>
+                            onChange={value => setDate(pre => pre.set('month', value))}
+                        />
                         <IconButton
                             key={"next"}
                             weight={"regular"}
@@ -93,16 +93,18 @@ export const DatePicker = ({ multiSelect, initial, onChange, initialDate = new D
                             Icon={CaretLeftIcon}
                             onClick={() => setDate(day => day.subtract(1, "year"))}
                         />
-                        <select
+                        <Select<number>
                             className="date-picker--select"
                             aria-label="year"
-                            value={date.year()}
-                            onChange={event => setDate(pre => pre.set('year', +event.currentTarget.value))}>
-                            {[...Array.from({length: 5}).map((_, i) => date.year() - i),
+                            hideCaret
+                            fill={fillOptions.link}
+                            options={[...Array.from({length: 5}).map((_, i) => date.year() - i),
                                 ...Array.from({length: 5}).map((_, i) => date.year() + i + 1)].map(year =>
-                                <option key={year} value={year}>{year}</option>
+                                ({value: year, label: String(year)})
                             )}
-                        </select>
+                            value={date.year()}
+                            onChange={value => setDate(pre => pre.set('year', value))}
+                        />
                         <IconButton
                             key={"next"}
                             weight={"regular"}

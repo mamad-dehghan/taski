@@ -19,7 +19,7 @@ kitty repo: `https://github.com/mamad-dehghan/kitty.git`
 Pinned in `package.json`:
 
 ```
-git+https://github.com/mamad-dehghan/kitty.git#8b2b8d72be0a4f76b80c43aea4b2ba941427f122
+git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867
 ```
 
 That commit is kitty **v0.2.0** and includes the clean `tsc` + `useTheme` export changes. Bump it deliberately when kitty changes; never point at a branch.
@@ -36,7 +36,7 @@ Rules:
 
 Status: **done**.
 
-- [x] Add kitty as a pinned `git+https` dependency (v0.2.0, `8b2b8d7`).
+- [x] Add kitty as a pinned `git+https` dependency (v0.2.0, `6962efa`).
 - [x] React 19 + `react-dom` 19 + `@types/react*` 19.
 - [x] Vite 6 + `@vitejs/plugin-react-swc` 4.3 + `vite-plugin-pwa` 0.21.
 - [x] TypeScript 7.0.2 + `moduleResolution: "Bundler"`.
@@ -196,7 +196,7 @@ Acceptance met: all four views, task dialogs, settings, dark mode, hue changes, 
 
 - Task card markup/styles now target the kitty Tooltip child instead of the removed `.tooltip-wrapper`.
 - Date selection uses Gregorian `mergeDate` / `mergeTime` helpers; trigger buttons show 24-hour `HH:mm`; the TimePicker popup uses 12-hour with AM/PM.
-- Date picker month/year controls use compact native selects inside a small `GroupButton`; popup content stays inside `CalendarProvider`; the popup z-index conflict is removed.
+- Date picker month/year controls use kitty `Select` with `hideCaret` inside a small `GroupButton`, with a compact `min-width` override; popup content stays inside `CalendarProvider`; the popup z-index conflict is removed.
 - Task dialogs reset the edit form on open, use kitty labels, full-width action buttons and consistent `Cancel`/`Create`/`Update` strings.
 - The add FAB uses tertiary color; active Phosphor imports use the current `*Icon` names.
 
