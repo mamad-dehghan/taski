@@ -1,4 +1,4 @@
-import React, {useCallback, useContext, useEffect, useId, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useId, useRef, useState} from 'react';
 import {DatePicker} from "../datePicker/DatePicker";
 import dayjs from "dayjs";
 import {TimePicker} from "../timePicker/TimePicker";
@@ -22,6 +22,11 @@ export const DateAndTimePicker = ({buttonId, value, sections = ["date", "time"],
     const id = useId()
     const [innerValue, setInnerValue] = useState<Date>(value)
     const [target, setTarget] = useState<DOMRect | undefined>(undefined)
+    const innerValueRef = useRef<Date>(value)
+    // The popup content is captured when it opens; read the latest value from a ref.
+    useEffect(() => {
+        innerValueRef.current = innerValue
+    }, [innerValue]);
     // const handleChange = useCallback((value:Date)=>{
     //     setInnerValue(value)
     // },[])
@@ -30,9 +35,9 @@ export const DateAndTimePicker = ({buttonId, value, sections = ["date", "time"],
     }, [value]);
     // @ts-ignore
     const onSubmit = useCallback((e: MouseEvent<HTMLButtonElement>) => {
-        onChange(innerValue)
+        onChange(innerValueRef.current)
         setTarget(undefined)
-    }, [innerValue])
+    }, [onChange])
     // console.log(innerValue, "out")
 
     return (
