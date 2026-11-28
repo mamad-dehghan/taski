@@ -290,7 +290,6 @@
     grid-area: top;
     position: sticky;
     top: 0;
-    z-index: 2;
     background-color: hsl(var(--background));;
     display: grid;
 
@@ -373,7 +372,6 @@
   .calendar-table--corner {
     position: sticky;
     top: 0;
-    z-index: 2;
     background-color: hsl(var(--background));;
   }
 
