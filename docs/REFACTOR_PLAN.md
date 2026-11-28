@@ -195,7 +195,7 @@ Acceptance met: all four views, task dialogs, settings, dark mode, hue changes, 
 ### Review fixes after Phase 2
 
 - Task card markup/styles now target the kitty Tooltip child instead of the removed `.tooltip-wrapper`.
-- Date selection uses Gregorian `mergeDate` / `mergeTime` helpers; the picker shows 24-hour `HH:mm`; TimePicker uses 00–23 with no AM/PM buttons.
+- Date selection uses Gregorian `mergeDate` / `mergeTime` helpers; trigger buttons show 24-hour `HH:mm`; the TimePicker popup uses 12-hour with AM/PM.
 - Date picker month/year controls use compact native selects inside a small `GroupButton`; popup content stays inside `CalendarProvider`; the popup z-index conflict is removed.
 - Task dialogs reset the edit form on open, use kitty labels, full-width action buttons and consistent `Cancel`/`Create`/`Update` strings.
 - The add FAB uses tertiary color; active Phosphor imports use the current `*Icon` names.

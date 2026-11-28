@@ -62,7 +62,7 @@ Run from `packages/taski` unless noted.
 - The displayed calendar is Jalali/Persian: `isJalali = true` in `providers/calendarContext/CalendarProvider.tsx`, and `main.tsx` extends dayjs with `jalaliday`. Use the context's `dayjsLocal(dayjs(...))` for display/formatting.
 - URL date params are always Gregorian. When navigating or building links, format with `.calendar("gregory").locale("en").format("YYYY-MM-DD")` (see `providers/layout/app_header.tsx`). Formatting a localized dayjs directly into a URL produces wrong routes.
 - `TaskModel` uses real `Date` objects; only the Dexie model uses numbers.
-- Date selection uses `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; never copy Jalali year/month/date onto a Gregorian `dayjs`. Format times as 24-hour `HH:mm`.
+- Date selection uses `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; never copy Jalali year/month/date onto a Gregorian `dayjs`. Trigger buttons show 24-hour `HH:mm`; the time picker popup uses a 12-hour clock with AM/PM.
 - The date picker month/year controls are native `<select>` elements inside a small `GroupButton`; don't replace them with kitty `Select` (its `min-width: 10rem` overflows the picker).
 - Import Phosphor icons whose names end in `Icon` (`PlusCircleIcon`, not `PlusCircle`); the old aliases are deprecated.
 

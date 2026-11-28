@@ -1,7 +1,8 @@
 import React, {useCallback, useEffect, useState} from 'react';
 
 import "./time-picker.scss"
-import {mergeTime, toTimeParts} from "../../utils/calendar/dateTime";
+import classNames from "classnames";
+import {from12Hour, to12Hour} from "../../utils/calendar/dateTime";
 
 type props = {
     initialTime?: Date,
@@ -10,18 +11,23 @@ type props = {
 }
 
 export const TimePicker = ({initialTime, onChange, value}: props) => {
-    const [time, setTime] = useState(toTimeParts(initialTime ?? value))
+    const [time, setTime] = useState(() => to12Hour(initialTime ?? value))
     const onTimeChange = useCallback((type: "minute" | "hour", raw: string) => {
         const numeric = Number(raw);
         if (Number.isNaN(numeric))
             return
 
         const next = {...time, [type]: numeric};
-        onChange(mergeTime(value, next.hour, next.minute));
+        onChange(from12Hour(value, next.hour, next.minute, next.pm));
+        setTime(next);
+    }, [time, value])
+    const onZoneChange = useCallback((pm: boolean) => {
+        const next = {...time, pm};
+        onChange(from12Hour(value, next.hour, next.minute, next.pm));
         setTime(next);
     }, [time, value])
     useEffect(() => {
-        setTime(toTimeParts(value));
+        setTime(to12Hour(value));
     }, [value]);
     return (
         <div className="time-picker vertical">
@@ -29,8 +35,8 @@ export const TimePicker = ({initialTime, onChange, value}: props) => {
             <div className="time-picker--input">
                 <div className="time">
                     <input className="hour"
-                           min={0}
-                           max={23}
+                           min={1}
+                           max={12}
                            type={"number"}
                            value={time.hour}
                            onChange={e => onTimeChange("hour", e.target.value)} />
@@ -41,6 +47,16 @@ export const TimePicker = ({initialTime, onChange, value}: props) => {
                            max={59}
                            value={time.minute}
                            onChange={e => onTimeChange("minute", e.target.value)} />
+                </div>
+                <div className="zone">
+                    <button type="button"
+                            className={classNames("am", !time.pm && "active")}
+                            onClick={() => onZoneChange(false)}>Am
+                    </button>
+                    <button type="button"
+                            className={classNames("pm", time.pm && "active")}
+                            onClick={() => onZoneChange(true)}>Pm
+                    </button>
                 </div>
             </div>
         </div>

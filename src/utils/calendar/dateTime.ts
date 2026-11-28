@@ -1,8 +1,3 @@
-export type TimeParts = {
-    hour: number;
-    minute: number;
-}
-
 export const mergeDate = (current: Date, selected: Date): Date => {
     const next = new Date(current);
     next.setFullYear(selected.getFullYear(), selected.getMonth(), selected.getDate());
@@ -15,10 +10,23 @@ export const mergeTime = (current: Date, hour: number, minute: number): Date => 
     return next;
 }
 
-export const toTimeParts = (date: Date): TimeParts => ({
-    hour: date.getHours(),
-    minute: date.getMinutes(),
-});
+export type TwelveHourTime = {
+    hour: number;
+    minute: number;
+    pm: boolean;
+}
+
+export const to12Hour = (date: Date): TwelveHourTime => {
+    const hour = date.getHours();
+    return {
+        hour: hour % 12 || 12,
+        minute: date.getMinutes(),
+        pm: hour >= 12,
+    };
+}
+
+export const from12Hour = (current: Date, hour: number, minute: number, pm: boolean): Date =>
+    mergeTime(current, (hour % 12) + (pm ? 12 : 0), minute);
 
 export type DayRange = {
     start: number;

@@ -1,5 +1,5 @@
 import {describe, expect, it} from "bun:test";
-import {clampToDay, mergeDate, mergeTime, toTimeParts} from "../src/utils/calendar/dateTime";
+import {clampToDay, from12Hour, mergeDate, mergeTime, to12Hour} from "../src/utils/calendar/dateTime";
 
 const at = (year: number, month: number, day: number, hour: number, minute: number) =>
     new Date(year, month, day, hour, minute, 0, 0);
@@ -27,11 +27,21 @@ describe("date/time merging", () => {
         expect([late.getDate(), late.getHours(), late.getMinutes()]).toEqual([27, 23, 59]);
     });
 
-    it("reads 24-hour parts without the 12-hour boundary bug", () => {
-        expect(toTimeParts(at(2026, 10, 27, 0, 5))).toEqual({hour: 0, minute: 5});
-        expect(toTimeParts(at(2026, 10, 27, 11, 59))).toEqual({hour: 11, minute: 59});
-        expect(toTimeParts(at(2026, 10, 27, 12, 30))).toEqual({hour: 12, minute: 30});
-        expect(toTimeParts(at(2026, 10, 27, 23, 59))).toEqual({hour: 23, minute: 59});
+    it("converts a 24-hour value to the 12-hour clock", () => {
+        expect(to12Hour(at(2026, 10, 27, 0, 5))).toEqual({hour: 12, minute: 5, pm: false});
+        expect(to12Hour(at(2026, 10, 27, 11, 59))).toEqual({hour: 11, minute: 59, pm: false});
+        expect(to12Hour(at(2026, 10, 27, 12, 30))).toEqual({hour: 12, minute: 30, pm: true});
+        expect(to12Hour(at(2026, 10, 27, 13, 0))).toEqual({hour: 1, minute: 0, pm: true});
+        expect(to12Hour(at(2026, 10, 27, 23, 59))).toEqual({hour: 11, minute: 59, pm: true});
+    });
+
+    it("converts the 12-hour clock back without shifting the date", () => {
+        const current = at(2026, 10, 27, 8, 0);
+
+        expect([from12Hour(current, 12, 5, false).getHours(), from12Hour(current, 12, 5, false).getDate()]).toEqual([0, 27]);
+        expect([from12Hour(current, 12, 30, true).getHours(), from12Hour(current, 12, 30, true).getDate()]).toEqual([12, 27]);
+        expect(from12Hour(current, 1, 15, true).getHours()).toBe(13);
+        expect(from12Hour(current, 1, 15, false).getHours()).toBe(1);
     });
 });
 

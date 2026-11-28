@@ -78,7 +78,7 @@ bun test           # Bun test runner, tests/ directory
 - URL params are **Gregorian** `YYYY-MM-DD`; display/format through the Jalali calendar.
 - Build URLs with `.calendar("gregory").locale("en").format("YYYY-MM-DD")`.
 - `isJalali` is currently hardcoded in `providers/calendarContext/CalendarProvider.tsx`.
-- Never mix calendar instances: don't read Jalali `year/month/date` and set them on a plain `dayjs`. Use `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; format through `dayjsLocal` and use 24-hour `HH:mm`.
+- Never mix calendar instances: don't read Jalali `year/month/date` and set them on a plain `dayjs`. Use `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; trigger buttons show 24-hour `HH:mm`, the time picker popup uses 12-hour with AM/PM.
 - DatePicker month/year use native `<select>` inside a small `GroupButton`; kitty `Select` has a 10rem minimum width and does not fit.
 - Import Phosphor icons ending in `Icon` (`PlusCircleIcon`), not the deprecated aliases.
 - All-day tasks: normalize to start-of-day / end-of-day and require `end > start`.
