@@ -24,6 +24,7 @@ import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import {TaskDialogHandle, TaskDialogHost} from "../dialogs/TaskDialogHost";
 import {readCategoryById} from "../../utils/database/category";
 import {CategoryModel} from "../../utils/dataModels/category";
+import {clampToDay} from "../../utils/calendar/dateTime";
 
 type props = {
     // startDay?: Date,
@@ -109,6 +110,7 @@ export const ACell = ({theDay, showModel}: props) => {
                                                         key={task.id}
                                                         task={task}
                                                         view={showModel}
+                                                        day={daysList[i].toDate()}
                                                         openShowModal={() => taskDialog.current?.openTask(task)}
                                                     />
                                                 )
@@ -176,6 +178,7 @@ const OneDay = ({day, tasks = [], thisMonth, view, setShowModalState}: oneDay) =
                                 key={`${b[0].id} ${b[1]}`}
                                 view={view}
                                 task={b[0]}
+                                day={day.toDate()}
                                 openShowModal={() => setShowModalState(b[0])}
                             />
                             <span className="other">and {b[1]} other todo(s)</span>
@@ -229,20 +232,25 @@ const Wrap = (props: { children?: ReactNode }) => <div
 type singleTodoProps = {
     task: TaskModel,
     view: CalendarShowModel,
+    day: Date,
     openShowModal: () => void
 }
-const SingleTodo = memo(({task, view, openShowModal}: singleTodoProps) => {
+const SingleTodo = memo(({task, view, day, openShowModal}: singleTodoProps) => {
     const taskCategory = useLiveQuery(() => readCategoryById(task.categoryId), [task.categoryId])
     const {dayjsLocal} = useContext(CalendarContext)
+    const timedView = view === CalendarShowModel.day || view === CalendarShowModel.week
+    const range = timedView && !task.isAllDay
+        ? clampToDay(task.startTime, task.endTime, day)
+        : undefined
 
     return (
         <span
             style={{
-                ...((task.isAllDay || view === CalendarShowModel.month || view === CalendarShowModel.schedule) ? {} : {
-                    top: `${100 * (task.startTime.getHours() + task.startTime.getMinutes() / 60) / 24}%`,
-                    height: `${dayjs(task.endTime).diff(dayjs(task.startTime)) / (10 * 60 * 60 * 24)}%`,
+                ...(range ? {
+                    top: `${100 * (range.start - range.dayStart) / (range.dayEnd - range.dayStart)}%`,
+                    height: `${100 * (range.end - range.start) / (range.dayEnd - range.dayStart)}%`,
                     maxHeight: "-webkit-fill-available",
-                }),
+                } : {}),
                 minHeight: "1.75rem",
                 //TODO: multi line ellipsis
                 //TODO: check for multi task

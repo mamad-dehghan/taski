@@ -1,5 +1,5 @@
 import {describe, expect, it} from "bun:test";
-import {mergeDate, mergeTime, toTimeParts} from "../src/utils/calendar/dateTime";
+import {clampToDay, mergeDate, mergeTime, toTimeParts} from "../src/utils/calendar/dateTime";
 
 const at = (year: number, month: number, day: number, hour: number, minute: number) =>
     new Date(year, month, day, hour, minute, 0, 0);
@@ -32,5 +32,37 @@ describe("date/time merging", () => {
         expect(toTimeParts(at(2026, 10, 27, 11, 59))).toEqual({hour: 11, minute: 59});
         expect(toTimeParts(at(2026, 10, 27, 12, 30))).toEqual({hour: 12, minute: 30});
         expect(toTimeParts(at(2026, 10, 27, 23, 59))).toEqual({hour: 23, minute: 59});
+    });
+});
+
+describe("clamping tasks to a day", () => {
+    const day = at(2026, 10, 27, 0, 0);
+
+    it("starts a task that began on an earlier day at midnight", () => {
+        const range = clampToDay(at(2026, 10, 26, 22, 0), at(2026, 10, 27, 2, 0), day);
+
+        expect(new Date(range.start).getTime()).toBe(at(2026, 10, 27, 0, 0).getTime());
+        expect(new Date(range.end).getTime()).toBe(at(2026, 10, 27, 2, 0).getTime());
+    });
+
+    it("ends a task that continues into the next day at midnight", () => {
+        const range = clampToDay(at(2026, 10, 27, 22, 0), at(2026, 10, 28, 2, 0), day);
+
+        expect(new Date(range.start).getTime()).toBe(at(2026, 10, 27, 22, 0).getTime());
+        expect(new Date(range.end).getTime()).toBe(at(2026, 10, 28, 0, 0).getTime());
+    });
+
+    it("leaves a same-day task untouched", () => {
+        const start = at(2026, 10, 27, 9, 0);
+        const end = at(2026, 10, 27, 10, 30);
+
+        const range = clampToDay(start, end, day);
+
+        expect(range).toEqual({
+            start: start.getTime(),
+            end: end.getTime(),
+            dayStart: at(2026, 10, 27, 0, 0).getTime(),
+            dayEnd: at(2026, 10, 28, 0, 0).getTime(),
+        });
     });
 });
