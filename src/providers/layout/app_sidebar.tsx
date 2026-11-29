@@ -1,7 +1,6 @@
 import React from 'react';
 import {fillOptions, IconButton, Tooltip, useTheme} from "kitty";
 import {AppSidePanel} from "./app_side_panel";
-import classNames from "classnames";
 import {useLocation} from "wouter";
 import TaskiLogo from "/logo.svg";
 import {CalendarIcon, FadersHorizontalIcon, GearIcon, MoonIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
@@ -16,7 +15,7 @@ export const AppSidebar = ({}: props) => {
     // TODO: add active
 
     return (
-        <div className={classNames('app-sidebar', activePanel && 'open')}>
+        <div className='app-sidebar'>
             <div className="app-side-menu">
                 <div className="top-section">
                     <img alt={"logo"} src={TaskiLogo} className="taski-logo" />
@@ -26,6 +25,7 @@ export const AppSidebar = ({}: props) => {
                         <IconButton
                             dataFocused={activePanel === "calendar"}
                             Icon={CalendarIcon}
+                            aria-label="calendar panel"
                             fill={fillOptions.link}
                             onClick={() => togglePanel("calendar")}
                             enable={activePanel === "calendar"} />
@@ -34,6 +34,7 @@ export const AppSidebar = ({}: props) => {
                         <IconButton
                             dataFocused={activePanel === "categories"}
                             Icon={RowsIcon}
+                            aria-label="categories panel"
                             fill={fillOptions.link}
                             onClick={() => togglePanel("categories")}
                             enable={activePanel==="categories"} />
@@ -43,10 +44,12 @@ export const AppSidebar = ({}: props) => {
                     <Tooltip title="calendar">
                         <IconButton onClick={() => navigate("/dashboard/calendar/month/2023-12-20")}
                                     Icon={FadersHorizontalIcon} fill={fillOptions.link}
+                                    aria-label="open month view"
                                     enable={false} />
                     </Tooltip>
                     <Tooltip title="settings">
                         <IconButton onClick={() => navigate("/dashboard/setting")} Icon={GearIcon} fill={fillOptions.link}
+                                    aria-label="settings"
                                     enable={false} />
                     </Tooltip>
                     <DarkModeButton />
@@ -76,6 +79,7 @@ const DarkModeButton = () => {
     return (
         <Tooltip title={darkMode ? "light mode" : "dark mode"}>
             <IconButton Icon={darkMode ? SunDimIcon : MoonIcon}
+                        aria-label={darkMode ? "light mode" : "dark mode"}
                         onClick={() => setDarkMode(!darkMode)}
                         fill={fillOptions.link}
                         enable={false}

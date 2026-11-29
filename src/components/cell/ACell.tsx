@@ -196,6 +196,11 @@ const OneDay = ({day, tasks = [], thisMonth, view, openTask}: oneDay) => {
                     onClick={() => navigate(calendarDayUrl(day))}
                     className="day round">{day.get('date')}
                 </Button>
+                {
+                    tasks.length > 0 ?
+                        <span className="day-task-count" aria-label={`${tasks.length} tasks`}>{tasks.length}</span>
+                        : undefined
+                }
             </div>
             <div className="calendar-table--days--task--wrapper" style={{overflowY: "hidden"}}>
 

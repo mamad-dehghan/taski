@@ -68,7 +68,7 @@
     grid-template-columns: 72px 1fr;
 
     .calendar-table--days {
-      grid-template:auto/ repeat(7, 1fr);
+      grid-template:auto/ repeat(7, minmax(0, 1fr));
 
       .day-c {
         grid-template-rows: 1fr;
@@ -101,7 +101,7 @@
     }
 
     .calendar-table--top {
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
     }
 
   }
@@ -111,7 +111,7 @@
     grid-template-columns: 0 1fr;
 
     .calendar-table--days {
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       min-height: max-content;
 
       .day-c {
@@ -208,7 +208,7 @@
     }
 
     .calendar-table--top {
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
 
       .calendar-table--top--cell {
         .number {
@@ -425,6 +425,7 @@
       //width: calc(100% / 7);
       //border: 1px solid red;
       min-height: 2rem;
+      min-width: 0;
       display: grid;
 
       .calendar-table--days--task--single-task-wrapper {
@@ -576,4 +577,50 @@
   aspect-ratio: 1;
   min-width: 2.25rem;
   padding: 0;
+}
+
+.day-task-count {
+  display: none;
+}
+
+@media (max-width: 599.98px) {
+  .calendar-table.month-view {
+    .calendar-table--days .day-c {
+      position: relative;
+      grid-template-rows: 56px 1fr;
+
+      .calendar-table--days--task--wrapper {
+        display: none;
+      }
+    }
+
+    .calendar-table--days--day-details {
+      display: block;
+      padding: 0;
+
+      .button.round {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        margin: 6px 0 0 3px;
+      }
+
+      .day-task-count {
+        position: absolute;
+        inset-block-start: 2px;
+        inset-inline-end: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1rem;
+        height: 1rem;
+        padding-inline: 3px;
+        border-radius: var(--radius-full);
+        background-color: hsl(var(--primary-container));
+        color: hsl(var(--on-primary-container));
+        font-size: 0.625rem;
+        pointer-events: none;
+      }
+    }
+  }
 }

@@ -7,18 +7,21 @@
   //background-color: hsl(var(--background));
   //@include elevation.elevation-1();
   border-radius: 1.5rem;
-  padding: 1.5rem;
+  padding: 1rem;
+  width: 100%;
+  max-width: 23.5rem;
 
   display: flex;
   align-items: stretch;
   flex-direction: column;
   gap: 1rem;
-  width: 23.5rem;
 
   .date-picker--header{
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 
     .date-picker--header-month{
       display: flex;
@@ -69,8 +72,10 @@
     }
 
     .date-picker--day {
-      width: 40px;
-      height: 40px;
+      width: 100%;
+      max-width: 40px;
+      aspect-ratio: 1;
+      height: auto;
       border-radius: var(--radius-full);
       background-color: transparent;
       border: none;
