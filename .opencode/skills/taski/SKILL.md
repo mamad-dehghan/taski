@@ -15,11 +15,11 @@ Read first:
 
 ## Migration status
 
-Phase 0, Phase 1, Phase 1.5 and Phase 2 are complete: React 19, Vite 6, TypeScript 7, kitty **v0.2.0** (`git+…#8b2b8d7`), storage hardening, clean `TaskiDB` and the kitty UI swap. The app still uses react-router-dom.
+Phase 0, Phase 1, Phase 1.5, Phase 2 and Phase 3 are complete: React 19, Vite 6, TypeScript 7, kitty **v0.2.0** (`git+…#6962efa`), storage hardening, clean `TaskiDB`, the kitty UI swap, wouter routing, zustand stores and the responsive AppShell.
 
 Remaining phases:
 
-- wouter routing, zustand for UI/preferences, responsive AppShell, ACell grid refactor, then cleanup. Sync/account is P4b.
+- Phase 4 ACell grid refactor, then Phase 5 cleanup. Sync/account is P4b. `weekStartsOn` is deferred until custom week-start math is needed.
 
 Do not half-migrate: if a change touches a target area, either finish that slice or follow the plan phase.
 
@@ -41,20 +41,21 @@ bun test           # Bun test runner, tests/ directory
 
 ## Source map
 
-- `src/main.tsx` — dayjs + `jalaliday`, providers, router mount.
-- `src/app_router.tsx` — routes (`/dashboard/calendar/:mode/:day`, `/dashboard/setting`, catch-all).
+- `src/main.tsx` — dayjs + `jalaliday`, providers, app mount.
+- `src/app_router.tsx` — flat `<AppLayout><Switch>` with `/dashboard/calendar/:mode/:day`, `/dashboard/setting` and a redirect to today.
 - `src/pages/` — `calendar`, `setting`. There is no login page.
+- `src/stores/` — `preferences` (persisted hues + calendar system), `taskDialog`, `ui` (active panel).
 - `src/components/cell/ACell.tsx` — day/week/month grid; replaced by the Phase 4 grid.
 - `src/components/schedule/ScheduleView.tsx` — monthly agenda.
 - `src/components/datePicker|timePicker|DateAndTimePicker/` — app-specific pickers; keep after kitty migration.
 - `src/components/UI/` — only `Label` and the app-specific anchored `Popup`; generic controls come from kitty.
-- `src/providers/theme/` — `ThemePersistence` + localStorage helpers; kitty owns the provider.
+- `src/providers/theme/` — `ThemePersistence` + legacy hue reader; kitty owns the provider.
 - `src/providers/popup/` — anchored popover using kitty `AppLayer`, portals into `#theme-provider`.
-- `src/components/dialogs/` — add/edit/show task dialogs + `TaskDialogHost`.
+- `src/components/dialogs/` — add/edit/show task dialogs + the single `TaskDialogHost`.
 - `src/utils/database/` — Dexie setup and CRUD.
 - `src/utils/dataModels/` — task, category; profile is type-only reserved for P4b; event/reminder/user are reserved.
-- `src/utils/calendar/` — day/week/month builders and route date parsing.
-- `src/providers/layout/` — header, sidebar, panels, search.
+- `src/utils/calendar/` — day/week/month builders, route parsing and `calendarDayUrl`/`toRouteDate`.
+- `src/providers/layout/` — shell, header, sidebar, responsive panels, search; `responsive.ts` owns the layout tier hook.
 - `src/providers/storage/StorageNotice.tsx` — database upgrade/blocking notice.
 - `src/providers/errorBoundary/ErrorBoundary.tsx` — root render fallback.
 - `tests/` — Bun tests; `bunfig.toml` preloads `fake-indexeddb`.
@@ -68,7 +69,7 @@ bun test           # Bun test runner, tests/ directory
 - Use `readTasksInRange` / `readTasksForDays` + `taskDayKey`. They include overlapping tasks and multi-day tasks on every day. Don't query per day in a loop and don't key maps with Jalali-formatted dates.
 - Conflicts: per non-null `categoryId`, timed tasks only; all-day and uncategorized never conflict; enforce on create **and** update.
 - Seed with awaited `bulkAdd`; never `forEach(async …)`; `populate` is idempotent.
-- Theme hues go to `localStorage` (`taski-theme-hues`); dark mode is the `darkMode` cookie. There is no profile preference.
+- Theme hues persist in zustand (`taski-preferences`), seeded once from the legacy `taski-theme-hues` key; dark mode is the `darkMode` cookie. There is no profile preference.
 - Do not remove `navigator.storage.persist()`, `versionchange`/`blocked` handling, the storage notice or the error boundary.
 - No top-level await.
 - The old `TodoDB` is not migrated; delete it manually once. There is no login/profile until P4b.
@@ -76,8 +77,8 @@ bun test           # Bun test runner, tests/ directory
 ## Calendar and date rules
 
 - URL params are **Gregorian** `YYYY-MM-DD`; display/format through the Jalali calendar.
-- Build URLs with `.calendar("gregory").locale("en").format("YYYY-MM-DD")`.
-- `isJalali` is currently hardcoded in `providers/calendarContext/CalendarProvider.tsx`.
+- Build URLs with `calendarDayUrl` / `toRouteDate` from `utils/calendar/calendar.ts` (Gregorian `YYYY-MM-DD`).
+- `calendarSystem` lives in the preferences store and defaults to `jalali`; `CalendarProvider` exposes `dayjsLocal`.
 - Never mix calendar instances: don't read Jalali `year/month/date` and set them on a plain `dayjs`. Use `mergeDate` / `mergeTime` from `utils/calendar/dateTime`; trigger buttons show 24-hour `HH:mm`, the time picker popup uses 12-hour with AM/PM.
 - DatePicker month/year use kitty `Select` with `hideCaret` inside a small `GroupButton`; keep the app `min-width` override so it fits the picker.
 - Import Phosphor icons ending in `Icon` (`PlusCircleIcon`), not the deprecated aliases.
@@ -94,27 +95,27 @@ bun test           # Bun test runner, tests/ directory
 - Keep only what kitty lacks: date/time pickers, `Label`, the anchored `Popup` (kitty `AppLayer` + app `placeFinder`), calendar grid, layout and task dialogs.
 - Import SCSS via `@use "kitty/scss/<module>"`; use HSL role tokens (`hsl(var(--primary))`), not hardcoded colors.
 - Overlays portal into `#theme-provider`; `useHistoryLockAbility()` is mounted in `AppRouter`.
-- `src/types/view-transition.d.ts` is temporary until react-router-dom is replaced by wouter.
 
-## Routing and state (target)
+## Routing and state
 
-- wouter: `Switch`, `Route`, `Redirect`, `useLocation`, `useRoute`.
-- Layout uses a catch-all route with `AppLayout` as children wrapper; no `<Outlet>`.
+- wouter: `Switch`, `Route`, `Redirect`, `useLocation`, `useRoute`. The router is flat: `<AppLayout><Switch>…</Switch></AppLayout>`; do not add an outer `Switch`/`Route`.
+- `AppLayout` takes `children`; there is no `<Outlet>`.
 - `useCalendarRoute()` reads `:mode/:day`; invalid params redirect to today.
 - URL params are the source of truth for the selected day/mode.
 - zustand only for:
-  - `usePreferencesStore` (persisted): theme hues, calendar system, week start.
+  - `usePreferencesStore` (persisted): theme hues, calendar system. `weekStartsOn` is deferred.
   - `useTaskDialogStore`: current task + show/edit mode; one dialog host in `AppLayout`.
   - `useUiStore`: active side panel.
 - Do not move tasks/categories into zustand.
 
 ## Responsive shell
 
-- phone `<600px`, tablet `600–1023px`, desktop `≥1024px`.
-- Keep the custom rail + taski logo on desktop/tablet; hide the rail on phones and use a bottom nav.
-- Panels: inline on desktop, kitty `Drawer` on tablet, `BottomSheet` on phone; never squeeze the calendar column.
-- Month cells on phones: date + count badge; tap opens the day.
-- PWA: `100dvh`, safe-area insets, 44px targets, no hover-only tooltips on touch.
+- phone `<600px`, tablet `600–1023px`, desktop `≥1024px`; `useLayoutTier` maps `window.innerWidth` to the tier.
+- Keep the custom rail + taski logo on desktop/tablet; hide the rail on phones and use the custom bottom nav.
+- Panels: inline on desktop, kitty `Drawer` on tablet, `BottomSheet` on phone; never squeeze the calendar column. Escape and Back close overlay panels.
+- Month cells on phones: date + count badge, 44px date target; desktop/tablet title limits are Phase 4.
+- Search on tablet/phone uses the anchored popup (header input hidden); a `SearchInput` sheet is still open.
+- PWA: `100dvh`, safe-area insets, 44px targets, no hover-only tooltips on touch; rail and bottom-nav icons need aria-labels.
 
 ## Calendar grid (target)
 

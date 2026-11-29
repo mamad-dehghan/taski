@@ -1,6 +1,6 @@
 # Taski refactor plan
 
-Status: **Phases 0, 1, 1.5 and 2 complete** — toolchain upgraded, storage hardened, clean `TaskiDB`, and the UI now uses kitty. Next: Phase 3 routing/state/responsive shell.
+Status: **Phases 0, 1, 1.5, 2 and 3 complete** — toolchain upgraded, storage hardened, clean `TaskiDB`, kitty UI, wouter routing, zustand stores and the responsive shell. Next: Phase 4 grid refactor.
 
 Decisions locked:
 
@@ -143,19 +143,15 @@ Status: **done**.
   <TooltipProvider>
     <ToastProvider>
       <PopupProvider>
-        <BrowserRouter>
-          <CalendarProvider>
-            <ErrorBoundary><AppRouter /></ErrorBoundary>
-          </CalendarProvider>
-        </BrowserRouter>
+        <ErrorBoundary><AppRouter /></ErrorBoundary>
       </PopupProvider>
     </ToastProvider>
   </TooltipProvider>
 </ThemeProvider>
 ```
 
-- `useHistoryLockAbility()` is mounted once in `AppRouter`.
-- `ThemePersistence` reads/writes `taski-theme-hues` and maps it to kitty's `--*-hue-theme` keys.
+- `useHistoryLockAbility()` is mounted once in `AppRouter`; `CalendarProvider` sits inside `AppLayout` below the routes.
+- `ThemePersistence` writes the kitty `--*-hue-theme` values to the preferences store (legacy `taski-theme-hues` is read once for seeding).
 - Deleted the old theme/toast/tooltip/dialog providers and their hooks.
 - `PopupProvider` is app-specific, portals into `#theme-provider` and uses kitty `AppLayer`; date/time and search popovers sit above kitty `Modal`.
 - kitty `ThemeProvider` requires `#theme-provider`; never render overlays outside it.
@@ -188,7 +184,6 @@ Kept:
 ### Toolchain note
 
 - TypeScript is now 7.0.2 (kitty's line).
-- `src/types/view-transition.d.ts` restores the DOM `ViewTransition` signature while react-router-dom is still installed; delete it in Phase 3.
 
 Acceptance met: all four views, task dialogs, settings, dark mode, hue changes, menus, tooltips, date/time popovers and search work on kitty; `typecheck` 0; build and runtime smoke clean.
 
@@ -202,32 +197,31 @@ Acceptance met: all four views, task dialogs, settings, dark mode, hue changes, 
 
 ## Phase 3 — wouter + zustand + responsive shell
 
+Status: **done**, except `weekStartsOn` (deferred until custom week-start math lands).
+
 ### Wouter
 
 ```tsx
-<Switch>
-  <Route>
-    <AppLayout>
-      <Switch>
-        <Route path="/dashboard/calendar/:mode/:day" component={CalendarPage} />
-        <Route path="/dashboard/setting" component={Setting} />
-        <Route><Redirect to={todayUrl} /></Route>
-      </Switch>
-    </AppLayout>
-  </Route>
-</Switch>
+<AppLayout>
+  <Switch>
+    <Route path="/dashboard/calendar/:mode/:day" component={Calendar} />
+    <Route path="/dashboard/setting" component={Setting} />
+    <Route><Redirect to={todayUrl} /></Route>
+  </Switch>
+</AppLayout>
 ```
 
-- Replace `BrowserRouter`, `Routes`, `Navigate`, `Outlet`, `useNavigate`, `useParams`; remove `react-router-dom` and the temporary `src/types/view-transition.d.ts`.
+- No outer `Switch`/`Route`: `AppLayout` is rendered once around the inner switcher.
+- Removed `react-router-dom` and the temporary `src/types/view-transition.d.ts`.
 - `AppLayout` takes `children`; no `Outlet`.
-- `useCalendarRoute()` uses `useRoute("/dashboard/calendar/:mode/:day")`. This also fixes the duplicate `CalendarProvider` in `main.tsx`, which sat above the routes and never received params.
-- Validate `:mode` and `:day`; invalid URL redirects to today.
-- Keep URL params as the source of truth for the selected day and mode.
+- `useCalendarRoute()` uses `useRoute("/dashboard/calendar/:mode/:day")`. This also fixes the duplicate `CalendarProvider` that sat above the routes and never received params.
+- Validate `:mode` and `:day`; invalid URL redirects to today. Date parsing rejects malformed/normalized dates (`2024-02-31`).
+- Keep URL params as the source of truth for the selected day and mode; build links with `calendarDayUrl` / `toRouteDate`.
 
 ### Zustand (only where needed)
 
-1. `usePreferencesStore` (`persist`): `themeHues`, `calendarSystem` (`jalali | gregory`), `weekStartsOn`. Feeds kitty `ThemeProvider` via `modify` / `overrideTheme`; replaces the manual theme storage wrapper. Dark mode stays kitty's cookie.
-2. `useTaskDialogStore`: `task`, `mode` (`show | edit | null`), `openShow`, `openEdit`, `close`. One `<TaskDialogHost>` in `AppLayout`; delete ref plumbing and per-view hosts.
+1. `usePreferencesStore` (`persist`, key `taski-preferences`): `themeHues`, `calendarSystem` (`jalali | gregory`). Seeds once from the legacy `taski-theme-hues` key. Feeds kitty `ThemeProvider` via `modify` / `overrideTheme`. Dark mode stays kitty's cookie. `weekStartsOn` deferred.
+2. `useTaskDialogStore`: `task`, `mode` (`show | edit | null`), `openShow`, `openEdit`, `close`. One `<TaskDialogHost>` in `AppLayout`; ref plumbing and per-view hosts are gone.
 3. `useUiStore`: `activePanel` (`calendar | categories | null`), no persistence.
 
 Do not move tasks/categories into zustand; Dexie + `useLiveQuery` stays the data layer.
@@ -240,19 +234,19 @@ Breakpoints (app-owned): phone `< 600px`, tablet `600–1023px`, desktop `≥ 10
 | --- | --- | --- | --- |
 | Rail | 72px, logo | 64px, logo | hidden |
 | Logo | rail top | rail top | header |
-| Panels | inline, 320–360px | kitty `Drawer` overlay | kitty `BottomSheet` |
+| Panels | inline, 340px | kitty `Drawer` overlay | kitty `BottomSheet` |
 | Navigation | rail | rail | bottom nav |
-| Month cell | 2 tasks + `+N` | 2 tasks + `+N` | date + count badge; tap opens day |
+| Month cell | 2 tasks + `+N` (Phase 4) | 2 tasks + `+N` (Phase 4) | date + count badge, 44px tap |
 | Add | kitty `FAB` | kitty `FAB` | center button in bottom nav |
-| Search | inline | icon + popover | kitty `SearchInput` sheet |
+| Search | inline | icon + popover | icon + popover; `SearchInput` sheet still open |
 
-- Panels must never expand/squeeze the calendar column on tablet/phone.
-- `useMediaQuery` only chooses `Drawer` vs inline panel; layout stays CSS-driven.
+- Panels never expand/squeeze the calendar column on tablet/phone.
+- `useLayoutTier` (not a CSS-only switch) chooses inline panel vs `Drawer` vs `BottomSheet`; the rest of the layout stays CSS-driven.
 - Bottom nav is a custom `<nav>` (kitty has no bottom nav) using kitty `IconButton`/tokens.
 - PWA: `100dvh`, `env(safe-area-inset-bottom)`, 44px targets, aria-labels instead of hover tooltips on touch.
 - Keep the current visual identity: rail, logo, header, FAB on desktop.
 
-Acceptance: no overflow at 360, 390, 768, 1024 and 1440 widths; panels open/close with Back/Escape; PWA standalone looks correct.
+Acceptance met: no horizontal overflow at 360, 390, 768, 1024 and 1440 widths; tablet/phone panels open as overlays and close with Back/Escape; phone month cells show a count and fit seven columns.
 
 ## Phase 4 — calendar grid refactor
 
@@ -328,8 +322,9 @@ QA matrix: 4 views × Jalali/Gregorian dates × light/dark × add/edit/delete/al
 - Kitty is pinned at v0.2.0; bumping requires a kitty push + reinstall in taski.
 - Git install needs network on a clean install; use the tarball fallback if offline installs are mandatory.
 - TypeScript is 7.0.2 (kitty's line); `baseUrl`/`esModuleInterop` were removed from the config.
-- `src/types/view-transition.d.ts` is a temporary bridge for react-router-dom's `Document.startViewTransition` augmentation; delete it with wouter in Phase 3.
 - The anchored popup is app-owned but uses kitty `AppLayer` and portals into `#theme-provider`; keep that behavior when touching overlays.
+- Phone/tablet search still uses the anchored popup (header input hidden under 1024px); the `SearchInput` sheet is still open.
+- `weekStartsOn` is not in the preferences store yet; it needs custom week-start math before the toggle is useful.
 - `TaskiDB` is a fresh v1 database; the old `TodoDB` is not migrated and remains orphaned until manually deleted.
 - There is no profile/login until P4b. `profile.ts` is type-only reserved.
 - Storage tests use `fake-indexeddb`; test a real browser DB before release.
