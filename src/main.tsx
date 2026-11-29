@@ -8,13 +8,14 @@ import {themeT, ThemeProvider, ToastProvider, TooltipProvider} from "kitty";
 import {AppRouter} from "./app_router";
 import {PopupProvider} from "./providers/popup/PopupProvider";
 import {ErrorBoundary} from "./providers/errorBoundary/ErrorBoundary";
-import {readThemeHues, defaultThemeHues} from "./providers/theme/storage";
+import {defaultThemeHues} from "./providers/theme/storage";
+import {usePreferencesStore} from "./stores/preferences";
 import {ThemePersistence} from "./providers/theme/ThemePersistence";
 
 import './index.css'
 import './base.scss'
 
-const storedTheme = readThemeHues();
+const storedTheme = usePreferencesStore.getState().themeHues;
 const themeModify: Partial<themeT> = {
     "--primary-hue-theme": storedTheme?.primary ?? defaultThemeHues.primary,
     "--secondary-hue-theme": storedTheme?.secondary ?? defaultThemeHues.secondary,

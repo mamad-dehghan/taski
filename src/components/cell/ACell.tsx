@@ -7,7 +7,6 @@ import {
     useContext,
     useEffect,
     useMemo,
-    useRef,
     useState
 } from "react";
 import {useDayObject} from "../../utils/calendar/day";
@@ -22,7 +21,7 @@ import dayjs, {Dayjs} from "dayjs";
 import {readTasksForDays, taskDayKey} from "../../utils/database/task";
 import {useLiveQuery} from "dexie-react-hooks";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
-import {TaskDialogHandle, TaskDialogHost} from "../dialogs/TaskDialogHost";
+import {useTaskDialogStore} from "../../stores/taskDialog";
 import {readCategoryById} from "../../utils/database/category";
 import {CategoryModel} from "../../utils/dataModels/category";
 import {clampToDay} from "../../utils/calendar/dateTime";
@@ -77,11 +76,10 @@ export const ACell = ({theDay, showModel}: props) => {
         }
     }, [showModel, dayModel, weekObject, monthObject])
 
-    const taskDialog = useRef<TaskDialogHandle>(null)
+    const taskDialog = useTaskDialogStore(state => state.openShow)
 
     return (
         <>
-            <TaskDialogHost ref={taskDialog} />
             <div className={classNames(
                 "calendar-table",
                 `${showModel}-view`
@@ -112,7 +110,7 @@ export const ACell = ({theDay, showModel}: props) => {
                                                         task={task}
                                                         view={showModel}
                                                         day={daysList[i].toDate()}
-                                                        openShowModal={() => taskDialog.current?.openTask(task)}
+                                                        openShowModal={() => taskDialog(task)}
                                                     />
                                                 )
                                             }
@@ -144,10 +142,7 @@ export const ACell = ({theDay, showModel}: props) => {
                                     view={showModel}
                                     day={item}
                                     thisMonth={true}
-                                    setShowModalState={(task) => {
-                                        if (task)
-                                            taskDialog.current?.openTask(task)
-                                    }}
+                                    openTask={taskDialog}
                             />
                         ))
                     }
@@ -162,9 +157,9 @@ type oneDay = {
     tasks?: TaskModel[],
     thisMonth: boolean,
     view: CalendarShowModel,
-    setShowModalState: (task: TaskModel | undefined) => void,
+    openTask: (task: TaskModel) => void,
 }
-const OneDay = ({day, tasks = [], thisMonth, view, setShowModalState}: oneDay) => {
+const OneDay = ({day, tasks = [], thisMonth, view, openTask}: oneDay) => {
     const {dayjsLocal} = useContext(CalendarContext)
     const [, navigate] = useLocation()
 
@@ -180,7 +175,7 @@ const OneDay = ({day, tasks = [], thisMonth, view, setShowModalState}: oneDay) =
                                 view={view}
                                 task={b[0]}
                                 day={day.toDate()}
-                                openShowModal={() => setShowModalState(b[0])}
+                                openShowModal={() => openTask(b[0])}
                             />
                             <span className="other">and {b[1]} other todo(s)</span>
                         </div>

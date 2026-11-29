@@ -1,27 +1,18 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {fillOptions, IconButton, Tooltip, useTheme} from "kitty";
 import {AppSidePanel} from "./app_side_panel";
 import classNames from "classnames";
 import {useLocation} from "wouter";
 import TaskiLogo from "/logo.svg";
 import {CalendarIcon, FadersHorizontalIcon, GearIcon, MoonIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
+import {useUiStore} from "../../stores/ui";
 
 type props = {}
 
-export enum panels {
-    calendar = "calendar",
-    categories = "categories"
-}
-
 export const AppSidebar = ({}: props) => {
     const [, navigate] = useLocation()
-    const [activePanel, setActivePanel] = useState<panels | undefined>(undefined)
-    const onsideItemClick = (item: panels) => () =>
-        setActivePanel(prevState => {
-            if (prevState !== item)
-                return item
-            else return undefined
-        })
+    const activePanel = useUiStore(state => state.activePanel)
+    const togglePanel = useUiStore(state => state.togglePanel)
     // TODO: add active
 
     return (
@@ -36,7 +27,7 @@ export const AppSidebar = ({}: props) => {
                             dataFocused={activePanel === "calendar"}
                             Icon={CalendarIcon}
                             fill={fillOptions.link}
-                            onClick={onsideItemClick(panels.calendar)}
+                            onClick={() => togglePanel("calendar")}
                             enable={activePanel === "calendar"} />
                     </Tooltip>
                     <Tooltip title="categories">
@@ -44,7 +35,7 @@ export const AppSidebar = ({}: props) => {
                             dataFocused={activePanel === "categories"}
                             Icon={RowsIcon}
                             fill={fillOptions.link}
-                            onClick={onsideItemClick(panels.categories)}
+                            onClick={() => togglePanel("categories")}
                             enable={activePanel==="categories"} />
                     </Tooltip>
                 </div>
@@ -75,7 +66,7 @@ export const AppSidebar = ({}: props) => {
                 {/*<IconButton Icon={Article} fill={fillOptions.link} enable={false}/>*/}
                 {/*<IconButton Icon={Cards} fill={fillOptions.link} enable={false}/>*/}
             </div>
-            <AppSidePanel active={activePanel} />
+            <AppSidePanel />
         </div>
     );
 };

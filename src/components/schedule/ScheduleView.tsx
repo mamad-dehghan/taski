@@ -1,4 +1,4 @@
-import React, {CSSProperties, useContext, useEffect, useMemo, useRef, useState} from "react";
+import React, {CSSProperties, useContext, useEffect, useMemo, useState} from "react";
 import {useLocation} from "wouter";
 import dayjs, {Dayjs} from "dayjs";
 import classNames from "classnames";
@@ -13,7 +13,7 @@ import {
 } from "../../utils/database/task";
 import {TaskModel} from "../../utils/dataModels/task";
 import {readCategoryById} from "../../utils/database/category";
-import {TaskDialogHandle, TaskDialogHost} from "../dialogs/TaskDialogHost";
+import {useTaskDialogStore} from "../../stores/taskDialog";
 import {Checkbox, useToast} from "kitty";
 
 import "./scheduleView.scss";
@@ -35,7 +35,7 @@ const sortTasks = (tasks: TaskModel[]): TaskModel[] =>
 export const ScheduleView = () => {
     const {day, dayjsLocal} = useContext(CalendarContext)
     const [, navigate] = useLocation()
-    const dialogRef = useRef<TaskDialogHandle>(null)
+    const openShow = useTaskDialogStore(state => state.openShow)
     const [month, setMonth] = useState<Dayjs>(() => dayjsLocal(dayjs(day)).startOf("month"))
 
     useEffect(() => {
@@ -94,14 +94,13 @@ export const ScheduleView = () => {
                                         <ScheduleTaskRow
                                             key={task.id}
                                             task={task}
-                                            onOpen={() => dialogRef.current?.openTask(task)} />
+                                            onOpen={() => openShow(task)} />
                                     )
                                 }
                             </div>
                         </section>
                     )
             }
-            <TaskDialogHost ref={dialogRef} />
         </div>
     )
 }

@@ -1,9 +1,5 @@
 import {describe, expect, it} from "bun:test";
-import {
-    readThemeHues,
-    THEME_STORAGE_KEY,
-    writeThemeHues,
-} from "../src/providers/theme/storage";
+import {readThemeHues, THEME_STORAGE_KEY} from "../src/providers/theme/storage";
 
 const makeStorage = () => {
     const values = new Map<string, string>();
@@ -16,12 +12,10 @@ const makeStorage = () => {
 };
 
 describe("theme storage", () => {
-    it("round-trips hues through storage", () => {
+    it("reads hues written by the previous app version", () => {
         const storage = makeStorage();
+        storage.setItem(THEME_STORAGE_KEY, '{"primary":120,"secondary":200,"tertiary":300}');
 
-        writeThemeHues({primary: 120, secondary: 200, tertiary: 300}, storage);
-
-        expect(storage.getItem(THEME_STORAGE_KEY)).toBe('{"primary":120,"secondary":200,"tertiary":300}');
         expect(readThemeHues(storage)).toEqual({primary: 120, secondary: 200, tertiary: 300});
     });
 

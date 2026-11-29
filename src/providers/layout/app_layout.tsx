@@ -1,4 +1,4 @@
-import React, {ReactNode, useContext, useMemo, useState} from 'react';
+import React, {useContext, useMemo, useState} from 'react';
 import {AppHeader} from "./app_header";
 import {AppSidebar} from "./app_sidebar";
 import {CalendarProvider} from "../calendarContext/CalendarProvider";
@@ -6,12 +6,13 @@ import {colorOptions, FAB, Tooltip} from "kitty";
 import {PlusCircleIcon} from "@phosphor-icons/react";
 import {AddTodoDialog} from "../../components/dialogs/AddTask";
 import {CalendarContext} from "../calendarContext/calendarContext";
+import {TaskDialogHost} from "../../components/dialogs/TaskDialogHost";
 import './app_layout.scss'
 import dayjs from "dayjs";
 import {StorageNotice} from "../storage/StorageNotice";
 
 type props = {
-    children: ReactNode
+    children: React.ReactNode
 }
 
 const AppLayout = ({children}: props) => {
@@ -24,6 +25,7 @@ const AppLayout = ({children}: props) => {
                     {children}
                 </div>
                 <AddTodoFab />
+                <TaskDialogHost />
                 <StorageNotice />
             </CalendarProvider>
         </div>

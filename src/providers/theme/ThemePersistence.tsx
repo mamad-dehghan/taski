@@ -1,17 +1,18 @@
 import {useEffect} from "react";
 import {useTheme} from "kitty";
-import {writeThemeHues} from "./storage";
+import {usePreferencesStore} from "../../stores/preferences";
 
 export const ThemePersistence = () => {
     const {theme} = useTheme()
+    const setThemeHues = usePreferencesStore(state => state.setThemeHues)
 
     useEffect(() => {
-        writeThemeHues({
+        setThemeHues({
             primary: theme["--primary-hue-theme"],
             secondary: theme["--secondary-hue-theme"],
             tertiary: theme["--tertiary-hue-theme"],
         });
-    }, [theme]);
+    }, [theme, setThemeHues]);
 
     return null
 }

@@ -12,7 +12,7 @@ export const defaultThemeHues: StoredThemeHues = {
     tertiary: 20,
 }
 
-type StorageLike = Pick<Storage, "getItem" | "setItem">;
+type StorageLike = Pick<Storage, "getItem">;
 
 const getStorage = (storage?: StorageLike): StorageLike | undefined =>
     storage ?? (typeof localStorage !== "undefined" ? localStorage : undefined);
@@ -33,12 +33,4 @@ export const readThemeHues = (storage?: StorageLike): StoredThemeHues | undefine
         return undefined
     }
     return undefined
-}
-
-export const writeThemeHues = (hues: StoredThemeHues, storage?: StorageLike): void => {
-    try {
-        getStorage(storage)?.setItem(THEME_STORAGE_KEY, JSON.stringify(hues));
-    } catch {
-        // storage can be unavailable or full; defaults still render
-    }
 }

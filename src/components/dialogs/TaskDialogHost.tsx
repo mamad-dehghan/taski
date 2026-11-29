@@ -1,44 +1,29 @@
-import {forwardRef, memo, useDeferredValue, useImperativeHandle, useState} from "react";
-import {TaskModel} from "../../utils/dataModels/task";
+import {memo} from "react";
 import {ShowTaskDialog} from "./ShowTask";
 import {EditTodoDialog} from "./EditTask";
+import {useTaskDialogStore} from "../../stores/taskDialog";
 
-export type TaskDialogHandle = {
-    openTask: (task: TaskModel) => void
-}
+export const TaskDialogHost = memo(() => {
+    const task = useTaskDialogStore(state => state.task)
+    const mode = useTaskDialogStore(state => state.mode)
+    const close = useTaskDialogStore(state => state.close)
+    const openEdit = useTaskDialogStore(state => state.openEdit)
 
-export const TaskDialogHost = memo(forwardRef<TaskDialogHandle>((_, ref) => {
-    const [task, setTask] = useState<TaskModel | undefined>(undefined)
-    const [showOpen, setShowOpen] = useState<boolean>(false)
-    const [editOpen, setEditOpen] = useState<boolean>(false)
-
-    useImperativeHandle(ref, () => ({
-        openTask: (task: TaskModel) => {
-            setTask(task)
-            setEditOpen(false)
-            setTimeout(() => setShowOpen(true), 10)
-        }
-    }), [])
-
-    const deferShowOpen = useDeferredValue(showOpen)
-    if (!task && !deferShowOpen)
+    if (!task)
         return <></>
 
     return (
         <>
             <ShowTaskDialog
-                open={showOpen}
+                open={mode === "show"}
                 task={task}
-                onClose={() => setShowOpen(false)}
-                onOpenEditDialog={() => {
-                    setShowOpen(false)
-                    setEditOpen(true)
-                }} />
+                onClose={close}
+                onOpenEditDialog={() => openEdit(task)} />
             <EditTodoDialog
-                key={task?.id}
-                open={editOpen}
-                onClose={() => setEditOpen(false)}
-                task={task!} />
+                key={task.id}
+                open={mode === "edit"}
+                onClose={close}
+                task={task} />
         </>
     )
-}))
+})

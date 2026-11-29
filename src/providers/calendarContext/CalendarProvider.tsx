@@ -4,19 +4,20 @@ import {useCalendarRoute} from "./useCalendarRoute";
 import dayjs from "dayjs";
 import {Redirect} from "wouter";
 import {todayCalendarUrl} from "../../utils/calendar/calendar";
+import {usePreferencesStore} from "../../stores/preferences";
 
 type props = {
     children: ReactNode
 }
-const isJalali = true;
 export const CalendarProvider = ({children}: props) => {
     const {invalid, mode, day} = useCalendarRoute()
+    const calendarSystem = usePreferencesStore(state => state.calendarSystem)
 
     const value = {
         day,
         mode,
         dayjsLocal: (args: ReturnType<typeof dayjs>) =>
-            isJalali ?
+            calendarSystem === "jalali" ?
                 args.calendar('jalali').locale('fa') :
                 args
     }
