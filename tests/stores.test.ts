@@ -36,7 +36,7 @@ describe("task dialog store", () => {
 });
 
 describe("ui store", () => {
-    beforeEach(() => useUiStore.setState({activePanel: null}));
+    beforeEach(() => useUiStore.setState({activePanel: null, lastCalendarUrl: null}));
 
     it("toggles a panel and replaces the open one", () => {
         useUiStore.getState().togglePanel("calendar");
@@ -47,6 +47,12 @@ describe("ui store", () => {
 
         useUiStore.getState().togglePanel("categories");
         expect(useUiStore.getState().activePanel).toBeNull();
+    });
+
+    it("remembers the last calendar URL", () => {
+        useUiStore.getState().setLastCalendarUrl("/dashboard/calendar/month/2026-11-29");
+
+        expect(useUiStore.getState().lastCalendarUrl).toBe("/dashboard/calendar/month/2026-11-29");
     });
 });
 

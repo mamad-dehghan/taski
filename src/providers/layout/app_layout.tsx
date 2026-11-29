@@ -1,14 +1,16 @@
-import React, {ReactNode, useContext, useMemo, useState} from 'react';
+import React, {ReactNode, useContext, useEffect, useMemo, useState} from 'react';
 import {AppHeader} from "./app_header";
 import {AppSidebar} from "./app_sidebar";
 import {CalendarProvider} from "../calendarContext/CalendarProvider";
-import {colorOptions, FAB, fillOptions, IconButton, Tooltip, useTheme} from "kitty";
-import {CalendarIcon, GearIcon, MoonIcon, PlusCircleIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
+import {colorOptions, FAB, fillOptions, IconButton, MultiContent, Tooltip, useTheme} from "kitty";
+import {CalendarIcon, GearIcon, HouseIcon, MoonIcon, PlusCircleIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
 import {AddTodoDialog} from "../../components/dialogs/AddTask";
 import {CalendarContext} from "../calendarContext/calendarContext";
 import {TaskDialogHost} from "../../components/dialogs/TaskDialogHost";
 import {useUiStore} from "../../stores/ui";
-import {useLocation} from "wouter";
+import {useLocation, useRoute} from "wouter";
+import {CALENDAR_ROUTE, SETTINGS_ROUTE} from "../../routes";
+import {todayCalendarUrl} from "../../utils/calendar/calendar";
 import './app_layout.scss'
 import dayjs from "dayjs";
 import {StorageNotice} from "../storage/StorageNotice";
@@ -19,6 +21,16 @@ type props = {
 
 const AppLayout = ({children}: props) => {
     const [addOpen, setAddOpen] = useState(false)
+    const [location] = useLocation()
+    const [onCalendar] = useRoute(CALENDAR_ROUTE)
+    const setLastCalendarUrl = useUiStore(state => state.setLastCalendarUrl)
+
+    useEffect(() => {
+        if (onCalendar)
+            setLastCalendarUrl(location)
+        else
+            setAddOpen(false)
+    }, [onCalendar, location, setLastCalendarUrl])
 
     return (
         <div className='app-layout'>
@@ -79,6 +91,9 @@ const AddTaskDialog = ({open, onClose}: { open: boolean, onClose: () => void }) 
 
 const MobileNav = ({onAdd}: { onAdd: () => void }) => {
     const [, navigate] = useLocation()
+    const [onCalendar] = useRoute(CALENDAR_ROUTE)
+    const [onSettings] = useRoute(SETTINGS_ROUTE)
+    const lastCalendarUrl = useUiStore(state => state.lastCalendarUrl)
     const {darkMode, setDarkMode} = useTheme()
     const activePanel = useUiStore(state => state.activePanel)
     const togglePanel = useUiStore(state => state.togglePanel)
@@ -99,17 +114,37 @@ const MobileNav = ({onAdd}: { onAdd: () => void }) => {
                 dataFocused={activePanel === "categories"}
                 enable={activePanel === "categories"}
                 onClick={() => togglePanel("categories")} />
-            <FAB
-                className="bottom-nav--add"
-                Icon={PlusCircleIcon}
-                aria-label="add task"
-                colorMode={colorOptions.tertiary}
-                onClick={onAdd} />
+            <MultiContent
+                width={56}
+                height={56}
+                transitionTo="top"
+                wrapperProps={{className: "bottom-nav--action"}}
+            >
+                {
+                    onCalendar ?
+                        <FAB
+                            key="add"
+                            Icon={PlusCircleIcon}
+                            aria-label="add task"
+                            colorMode={colorOptions.tertiary}
+                            onClick={onAdd} />
+                        :
+                        <FAB
+                            key="home"
+                            Icon={HouseIcon}
+                            aria-label="back to calendar"
+                            colorMode={colorOptions.primary}
+                            onClick={() => navigate(lastCalendarUrl ?? todayCalendarUrl())} />
+                }
+            </MultiContent>
             <IconButton
                 Icon={GearIcon}
                 aria-label="settings"
                 fill={fillOptions.link}
-                onClick={() => navigate("/dashboard/setting")} />
+                dataFocused={onSettings}
+                enable={onSettings}
+                aria-current={onSettings ? "page" : undefined}
+                onClick={() => navigate(SETTINGS_ROUTE)} />
             <IconButton
                 Icon={darkMode ? SunDimIcon : MoonIcon}
                 aria-label={darkMode ? "light mode" : "dark mode"}

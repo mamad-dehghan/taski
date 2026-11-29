@@ -1,18 +1,22 @@
 import React from 'react';
 import {fillOptions, IconButton, Tooltip, useTheme} from "kitty";
 import {AppSidePanel} from "./app_side_panel";
-import {useLocation} from "wouter";
+import {useLocation, useRoute} from "wouter";
 import TaskiLogo from "/logo.svg";
-import {CalendarIcon, FadersHorizontalIcon, GearIcon, MoonIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
+import {CalendarIcon, GearIcon, HouseIcon, MoonIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
 import {useUiStore} from "../../stores/ui";
+import {CALENDAR_ROUTE, SETTINGS_ROUTE} from "../../routes";
+import {todayCalendarUrl} from "../../utils/calendar/calendar";
 
 type props = {}
 
 export const AppSidebar = ({}: props) => {
     const [, navigate] = useLocation()
+    const [onCalendar] = useRoute(CALENDAR_ROUTE)
+    const [onSettings] = useRoute(SETTINGS_ROUTE)
     const activePanel = useUiStore(state => state.activePanel)
+    const lastCalendarUrl = useUiStore(state => state.lastCalendarUrl)
     const togglePanel = useUiStore(state => state.togglePanel)
-    // TODO: add active
 
     return (
         <div className='app-sidebar'>
@@ -42,15 +46,18 @@ export const AppSidebar = ({}: props) => {
                 </div>
                 <div className="bottom-section">
                     <Tooltip title="calendar">
-                        <IconButton onClick={() => navigate("/dashboard/calendar/month/2023-12-20")}
-                                    Icon={FadersHorizontalIcon} fill={fillOptions.link}
-                                    aria-label="open month view"
-                                    enable={false} />
+                        <IconButton onClick={() => navigate(lastCalendarUrl ?? todayCalendarUrl())}
+                                    Icon={HouseIcon} fill={fillOptions.link}
+                                    aria-label="calendar"
+                                    dataFocused={onCalendar && !activePanel}
+                                    enable={onCalendar && !activePanel} />
                     </Tooltip>
                     <Tooltip title="settings">
-                        <IconButton onClick={() => navigate("/dashboard/setting")} Icon={GearIcon} fill={fillOptions.link}
+                        <IconButton onClick={() => navigate(SETTINGS_ROUTE)} Icon={GearIcon} fill={fillOptions.link}
                                     aria-label="settings"
-                                    enable={false} />
+                                    dataFocused={onSettings}
+                                    enable={onSettings}
+                                    aria-current={onSettings ? "page" : undefined} />
                     </Tooltip>
                     <DarkModeButton />
                 </div>
