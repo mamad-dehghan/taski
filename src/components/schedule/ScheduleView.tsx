@@ -1,10 +1,11 @@
 import React, {CSSProperties, useContext, useEffect, useMemo, useRef, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {useLocation} from "wouter";
 import dayjs, {Dayjs} from "dayjs";
 import classNames from "classnames";
 import {useLiveQuery} from "dexie-react-hooks";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import {useMonthObject} from "../../utils/calendar/month";
+import {calendarDayUrl} from "../../utils/calendar/calendar";
 import {
     readTasksForDays,
     taskDayKey,
@@ -33,7 +34,7 @@ const sortTasks = (tasks: TaskModel[]): TaskModel[] =>
 
 export const ScheduleView = () => {
     const {day, dayjsLocal} = useContext(CalendarContext)
-    const navigate = useNavigate()
+    const [, navigate] = useLocation()
     const dialogRef = useRef<TaskDialogHandle>(null)
     const [month, setMonth] = useState<Dayjs>(() => dayjsLocal(dayjs(day)).startOf("month"))
 
@@ -83,7 +84,7 @@ export const ScheduleView = () => {
                             <button
                                 type="button"
                                 className="schedule-view--day-header"
-                                onClick={() => navigate(`/dashboard/calendar/day/${dayjs(item.day).calendar("gregory").locale('en').format("YYYY-MM-DD")}`)}>
+                                onClick={() => navigate(calendarDayUrl(item.day))}>
                                 <span className="schedule-view--day-name">{item.day.format("ddd")}</span>
                                 <span className="schedule-view--day-date">{item.day.format("D MMMM")}</span>
                             </button>

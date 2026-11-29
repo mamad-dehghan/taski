@@ -1,34 +1,31 @@
-import React, {ReactNode, useMemo} from 'react';
+import React, {ReactNode} from 'react';
 import {CalendarContext} from "./calendarContext";
-import {useParams} from "react-router-dom";
-import {CalendarShowModel, findDateFromParams} from "../../utils/calendar/calendar";
+import {useCalendarRoute} from "./useCalendarRoute";
 import dayjs from "dayjs";
+import {Redirect} from "wouter";
+import {todayCalendarUrl} from "../../utils/calendar/calendar";
 
 type props = {
     children: ReactNode
 }
 const isJalali = true;
 export const CalendarProvider = ({children}: props) => {
-    const params = useParams<{ mode: CalendarShowModel, day: string }>()
-    const theDay = useMemo(() => findDateFromParams(params.day ?? ""), [params.day])
-    if (params.mode) {
-        if (params.mode !== "day" && params.mode !== "week" && params.mode !== "month" && params.mode !== "schedule") {
-            throw new Error("wrong view mode")
-        }
-        if (!theDay)
-            return <></>
+    const {invalid, mode, day} = useCalendarRoute()
+
+    const value = {
+        day,
+        mode,
+        dayjsLocal: (args: ReturnType<typeof dayjs>) =>
+            isJalali ?
+                args.calendar('jalali').locale('fa') :
+                args
     }
 
+    if (invalid)
+        return <Redirect to={todayCalendarUrl()} replace />
+
     return (
-        <CalendarContext.Provider value={{
-            day: theDay,
-            mode: params.mode,
-            dayjsLocal: (args: ReturnType<typeof dayjs>) =>
-                isJalali ?
-                    args.calendar('jalali').locale('fa') :
-                    args
-                // args.calendar('gregory').locale('en')
-        }}>
+        <CalendarContext.Provider value={value}>
             {children}
         </CalendarContext.Provider>
     );

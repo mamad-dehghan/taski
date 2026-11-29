@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import dayjs, {Dayjs} from "dayjs";
 
 export enum CalendarShowModel {
     day = "day",
@@ -9,12 +9,23 @@ export enum CalendarShowModel {
 
 export const ORDER_MARGIN: number = 0
 
-const simpleRegexChecker = /^[0123][0-9]{3}-[0-1]?[0-9]-[0123]?[0-9]$/;
+export const isCalendarMode = (value: string | undefined): value is CalendarShowModel =>
+    value !== undefined && (Object.values(CalendarShowModel) as string[]).includes(value)
 
+// Round-trip rejects dates the platform silently normalizes, e.g. 2024-02-31.
 export const findDateFromParams = (param: string): Date | undefined => {
-    const date = dayjs(param, "YYYY-MM-DD").toDate()
-    // if (isNaN(date as number))
-    //     return undefined
-    // else
-        return date
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(param))
+        return undefined
+    const date = dayjs(param)
+    if (!date.isValid() || date.format("YYYY-MM-DD") !== param)
+        return undefined
+    return date.toDate()
 }
+
+export const toRouteDate = (date: Date | Dayjs): string =>
+    dayjs(date).calendar("gregory").locale("en").format("YYYY-MM-DD")
+
+export const calendarDayUrl = (date: Date | Dayjs): string =>
+    `/dashboard/calendar/day/${toRouteDate(date)}`
+
+export const todayCalendarUrl = (): string => calendarDayUrl(new Date())

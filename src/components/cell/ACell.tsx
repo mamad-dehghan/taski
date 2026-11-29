@@ -14,7 +14,8 @@ import {useDayObject} from "../../utils/calendar/day";
 import {useWeekObject} from "../../utils/calendar/week";
 import {useMonthObject} from "../../utils/calendar/month";
 import {CalendarShowModel} from "../../utils/calendar/calendar";
-import {useNavigate} from "react-router-dom";
+import {useLocation} from "wouter";
+import {calendarDayUrl} from "../../utils/calendar/calendar";
 import {Button, fillOptions, Tooltip} from "kitty";
 import {TaskModel} from "../../utils/dataModels/task";
 import dayjs, {Dayjs} from "dayjs";
@@ -33,7 +34,7 @@ type props = {
 }
 
 export const ACell = ({theDay, showModel}: props) => {
-    const navigate = useNavigate()
+    const [, navigate] = useLocation()
     const {dayjsLocal} = useContext(CalendarContext)
     const [day, setDay] = useState<Dayjs>(dayjsLocal(dayjs(theDay)))
     useEffect(() => {
@@ -98,7 +99,7 @@ export const ACell = ({theDay, showModel}: props) => {
                                  )}>
                                 <h6 className="name">{_t.format("ddd")}</h6>
                                 <Button
-                                    onClick={() => navigate(`/dashboard/calendar/day/${dayjs(_t).calendar("gregory").locale('en').format("YYYY-MM-DD")}`)}
+                                    onClick={() => navigate(calendarDayUrl(_t))}
                                     fill={_t.format("YYYY-MM-DD") === dayjsLocal(dayjs()).format("YYYY-MM-DD") ? fillOptions.outline : fillOptions.link}
                                     className="number round">{_t.get('date')}</Button>
                                 {
@@ -165,7 +166,7 @@ type oneDay = {
 }
 const OneDay = ({day, tasks = [], thisMonth, view, setShowModalState}: oneDay) => {
     const {dayjsLocal} = useContext(CalendarContext)
-    const navigate = useNavigate()
+    const [, navigate] = useLocation()
 
     const todos = useMemo(() =>
         tasks
@@ -197,7 +198,7 @@ const OneDay = ({day, tasks = [], thisMonth, view, setShowModalState}: oneDay) =
                 <h6 className="week">{day.format("ddd")}</h6>
                 <Button
                     fill={day.format("YYYY-MM-DD") === dayjsLocal(dayjs()).format("YYYY-MM-DD") ? fillOptions.outline : fillOptions.link}
-                    onClick={() => navigate(`/dashboard/calendar/day/${dayjs(day).calendar("gregory").locale('en').format("YYYY-MM-DD")}`)}
+                    onClick={() => navigate(calendarDayUrl(day))}
                     className="day round">{day.get('date')}
                 </Button>
             </div>

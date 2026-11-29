@@ -1,54 +1,35 @@
-import React, {useCallback, useContext} from 'react';
-import {fillOptions, IconButton, Select, Tooltip} from "kitty";
-import {ArrowCircleLeftIcon, ArrowCircleRightIcon, MagnifyingGlassIcon} from "@phosphor-icons/react";
+import React, {useContext} from 'react';
+import {fillOptions, IconButton, Select} from "kitty";
+import {ArrowCircleLeftIcon, ArrowCircleRightIcon} from "@phosphor-icons/react";
 import {CalendarContext} from "../calendarContext/calendarContext";
-import {useNavigate} from "react-router-dom";
+import {useLocation} from "wouter";
 import dayjs from "dayjs";
 import {SearchBar} from "./SearchBar/SearchBar";
+import {toRouteDate} from "../../utils/calendar/calendar";
 
 type props = {}
 
 export const AppHeader = ({}: props) => {
     const {mode, day, dayjsLocal} = useContext(CalendarContext)
-    const navigate = useNavigate()
-    const handleChangeMode = useCallback((mode: string) => {
-        navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-    }, [day])
+    const [, navigate] = useLocation()
 
-    const goToPrevious = useCallback(() => {
-        switch (mode) {
-            case "day":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).subtract(1, "day").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-                break
-            case "week":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).subtract(1, "week").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-                break
-            case "month":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).subtract(1, "month").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-                break
-            case "schedule":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).subtract(1, "month").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-        }
-    }, [day, mode])
-
-    const goToNext = useCallback(() => {
-        switch (mode) {
-            case "day":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).add(1, "day").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-                break
-            case "week":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).add(1, "week").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-                break
-            case "month":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).add(1, "month").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-                break
-            case "schedule":
-                navigate(`/dashboard/calendar/${mode}/${dayjsLocal(dayjs(day)).add(1, "month").calendar('gregory').locale('en').format("YYYY-MM-DD")}`)
-        }
-    }, [day, mode])
+    const localDay = dayjsLocal(dayjs(day))
+    const goToMode = (nextMode: string) => {
+        if (!day)
+            return
+        navigate(`/dashboard/calendar/${nextMode}/${toRouteDate(localDay)}`)
+    }
+    const goToShiftedDay = (amount: number) => {
+        if (!mode || !day)
+            return
+        // schedule moves by month like a month view
+        const unit = mode === "day" ? "day" : mode === "week" ? "week" : "month"
+        navigate(`/dashboard/calendar/${mode}/${toRouteDate(localDay.add(amount, unit))}`)
+    }
 
     return (
         <div className="app-header">
+            <img alt="" src="/logo.svg" className="header-logo" />
             <div className="left-section">
                 {
                     mode && day ?
@@ -56,7 +37,7 @@ export const AppHeader = ({}: props) => {
                         <IconButton
                             fill={fillOptions.link}
                             Icon={ArrowCircleLeftIcon}
-                            onClick={goToPrevious}
+                            onClick={() => goToShiftedDay(-1)}
                             aria-label="previous period"
                         />
                         <Select<string> options={[
@@ -65,14 +46,15 @@ export const AppHeader = ({}: props) => {
                             {label: "month", value: "month"},
                             {label: "schedule", value: "schedule"}
                         ]}
+                                        className="header-mode-select"
                                         value={mode}
                                         id={"calendar-mode-header"}
                                         aria-label="calendar view"
-                                        onChange={handleChangeMode} />
+                                        onChange={goToMode} />
                         <IconButton
                             fill={fillOptions.link}
                             Icon={ArrowCircleRightIcon}
-                            onClick={goToNext}
+                            onClick={() => goToShiftedDay(1)}
                             aria-label="next period"
                         />
                         </>

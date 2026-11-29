@@ -1,7 +1,6 @@
-import React, {useContext, useMemo, useState} from 'react';
+import React, {ReactNode, useContext, useMemo, useState} from 'react';
 import {AppHeader} from "./app_header";
 import {AppSidebar} from "./app_sidebar";
-import {Outlet} from "react-router-dom";
 import {CalendarProvider} from "../calendarContext/CalendarProvider";
 import {colorOptions, FAB, Tooltip} from "kitty";
 import {PlusCircleIcon} from "@phosphor-icons/react";
@@ -11,16 +10,18 @@ import './app_layout.scss'
 import dayjs from "dayjs";
 import {StorageNotice} from "../storage/StorageNotice";
 
-type props = {}
+type props = {
+    children: ReactNode
+}
 
-const AppLayout = ({}: props) => {
+const AppLayout = ({children}: props) => {
     return (
         <div className='app-layout'>
             <CalendarProvider>
                 <AppHeader />
                 <AppSidebar />
                 <div className='app scroller'>
-                    <Outlet />
+                    {children}
                 </div>
                 <AddTodoFab />
                 <StorageNotice />

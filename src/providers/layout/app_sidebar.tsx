@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {fillOptions, IconButton, Tooltip, useTheme} from "kitty";
 import {AppSidePanel} from "./app_side_panel";
 import classNames from "classnames";
-import {useNavigate} from "react-router-dom";
+import {useLocation} from "wouter";
 import TaskiLogo from "/logo.svg";
 import {CalendarIcon, FadersHorizontalIcon, GearIcon, MoonIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
 
@@ -14,7 +14,7 @@ export enum panels {
 }
 
 export const AppSidebar = ({}: props) => {
-    const navigate = useNavigate()
+    const [, navigate] = useLocation()
     const [activePanel, setActivePanel] = useState<panels | undefined>(undefined)
     const onsideItemClick = (item: panels) => () =>
         setActivePanel(prevState => {
