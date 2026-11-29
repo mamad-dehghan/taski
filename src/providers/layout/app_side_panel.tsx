@@ -1,6 +1,7 @@
-import React, {useEffect, useMemo} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {BottomSheet, Drawer} from "kitty";
 import {useUiStore} from "../../stores/ui";
+import type {SidePanel} from "../../stores/ui";
 import {useLayoutTier} from "./responsive";
 import {CalendarPanel} from "./panels/CalendarPanel";
 import {CategoriesPanel} from "./panels/CategoriesPanel";
@@ -9,6 +10,13 @@ export const AppSidePanel = () => {
     const activePanel = useUiStore(state => state.activePanel)
     const setActivePanel = useUiStore(state => state.setActivePanel)
     const tier = useLayoutTier()
+    // Keep the last panel during the overlay's 200ms close animation.
+    const [lastPanel, setLastPanel] = useState<SidePanel>(activePanel)
+
+    useEffect(() => {
+        if (activePanel)
+            setLastPanel(activePanel)
+    }, [activePanel])
 
     useEffect(() => {
         if (!activePanel || tier === "desktop")
@@ -21,8 +29,9 @@ export const AppSidePanel = () => {
         return () => window.removeEventListener("keydown", onKeyDown)
     }, [activePanel, tier, setActivePanel])
 
+    const displayedPanel = activePanel ?? lastPanel
     const panel = useMemo(()=>{
-        switch (activePanel) {
+        switch (displayedPanel) {
             case "calendar":
                 return <CalendarPanel />
             case "categories":
@@ -30,22 +39,19 @@ export const AppSidePanel = () => {
             default:
                 return undefined
         }
-    },[activePanel])
-
-    if (!activePanel)
-        return <></>
+    },[displayedPanel])
 
     const close = () => setActivePanel(null)
 
     if (tier === "desktop")
-        return <div className="app-side-panel">{panel}</div>
+        return activePanel ? <div className="app-side-panel">{panel}</div> : <></>
 
     if (tier === "phone")
-        return <BottomSheet open onClose={close}>
+        return <BottomSheet open={Boolean(activePanel)} onClose={close}>
             <div className="app-side-panel app-side-panel--sheet">{panel}</div>
         </BottomSheet>
 
-    return <Drawer isOpen direction="left" onClose={close} className="app-side-drawer" aria-label="side panel">
+    return <Drawer isOpen={Boolean(activePanel)} direction="left" onClose={close} className="app-side-drawer" aria-label="side panel">
         <div className="app-side-panel">{panel}</div>
     </Drawer>
 };
