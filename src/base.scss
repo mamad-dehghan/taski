@@ -4,3 +4,9 @@ body{
   //background-color: hsl(var(--background));
   //@include elevation.elevation-1();
 }
+
+// The full-screen backdrop blur on kitty's modal layer forces expensive
+// compositing on every state-layer and caret transition inside the modal.
+#theme-provider > .modal-layer {
+  backdrop-filter: none;
+}
