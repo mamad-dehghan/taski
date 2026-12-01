@@ -33,6 +33,16 @@
       align-items: center;
       gap: 1rem;
       min-width: 0;
+
+      .header-mode-select {
+        min-width: 6.5rem;
+        max-width: 8rem;
+        gap: 0.25rem;
+        padding-inline: 0.5rem;
+        justify-content: center;
+        text-align: center;
+        margin-inline: 2px;
+      }
     }
 
     .right-section {
@@ -168,7 +178,7 @@
       }
 
       .header-mode-select {
-        min-width: 0;
+        min-width: 5.5rem;
         max-width: 7rem;
       }
     }

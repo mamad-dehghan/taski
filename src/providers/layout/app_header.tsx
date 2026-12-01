@@ -1,6 +1,6 @@
 import React, {useContext} from 'react';
-import {fillOptions, IconButton, Select} from "kitty";
-import {ArrowCircleLeftIcon, ArrowCircleRightIcon} from "@phosphor-icons/react";
+import {colorOptions, fillOptions, GroupButton, IconButton, Select, sizeOptions} from "kitty";
+import {CaretLeftIcon, CaretRightIcon} from "@phosphor-icons/react";
 import {CalendarContext} from "../calendarContext/calendarContext";
 import {useLocation} from "wouter";
 import dayjs from "dayjs";
@@ -33,31 +33,34 @@ export const AppHeader = ({}: props) => {
             <div className="left-section">
                 {
                     mode && day ?
-                        <>
-                        <IconButton
-                            fill={fillOptions.link}
-                            Icon={ArrowCircleLeftIcon}
-                            onClick={() => goToShiftedDay(-1)}
-                            aria-label="previous period"
-                        />
-                        <Select<string> options={[
-                            {label: "day", value: "day"},
-                            {label: "week", value: "week"},
-                            {label: "month", value: "month"},
-                            {label: "schedule", value: "schedule"}
-                        ]}
-                                        className="header-mode-select"
-                                        value={mode}
-                                        id={"calendar-mode-header"}
-                                        aria-label="calendar view"
-                                        onChange={goToMode} />
-                        <IconButton
-                            fill={fillOptions.link}
-                            Icon={ArrowCircleRightIcon}
-                            onClick={() => goToShiftedDay(1)}
-                            aria-label="next period"
-                        />
-                        </>
+                        <GroupButton size={sizeOptions.small}>
+                            <IconButton
+                                fill={fillOptions.tonal}
+                                Icon={CaretLeftIcon}
+                                onClick={() => goToShiftedDay(-1)}
+                                aria-label="previous period"
+                            />
+                            <Select<string> options={[
+                                {label: "day", value: "day"},
+                                {label: "week", value: "week"},
+                                {label: "month", value: "month"},
+                                {label: "schedule", value: "schedule"}
+                            ]}
+                                            className="header-mode-select"
+                                            fill={fillOptions.fill}
+                                            hideCaret
+                                            colorMode={colorOptions.secondary}
+                                            value={mode}
+                                            id={"calendar-mode-header"}
+                                            aria-label="calendar view"
+                                            onChange={goToMode} />
+                            <IconButton
+                                fill={fillOptions.tonal}
+                                Icon={CaretRightIcon}
+                                onClick={() => goToShiftedDay(1)}
+                                aria-label="next period"
+                            />
+                        </GroupButton>
                         : undefined
                 }
             </div>

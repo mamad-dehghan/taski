@@ -2,7 +2,7 @@ import React, {ReactNode, useContext, useEffect, useMemo, useState} from 'react'
 import {AppHeader} from "./app_header";
 import {AppSidebar} from "./app_sidebar";
 import {CalendarProvider} from "../calendarContext/CalendarProvider";
-import {colorOptions, FAB, fillOptions, IconButton, MultiContent, Tooltip, useTheme} from "kitty";
+import {colorOptions, FAB, fillOptions, IconButton, MultiContent, sizeOptions, Tooltip, useTheme} from "kitty";
 import {CalendarIcon, GearIcon, HouseIcon, MoonIcon, PlusCircleIcon, RowsIcon, SunDimIcon} from "@phosphor-icons/react";
 import {AddTodoDialog} from "../../components/dialogs/AddTask";
 import {CalendarContext} from "../calendarContext/calendarContext";
@@ -129,11 +129,12 @@ const MobileNav = ({onAdd}: { onAdd: () => void }) => {
                             colorMode={colorOptions.tertiary}
                             onClick={onAdd} />
                         :
-                        <FAB
+                        <IconButton
                             key="home"
                             Icon={HouseIcon}
                             aria-label="back to calendar"
-                            colorMode={colorOptions.primary}
+                            fill={fillOptions.link}
+                            size={sizeOptions.large}
                             onClick={() => navigate(lastCalendarUrl ?? todayCalendarUrl())} />
                 }
             </MultiContent>
