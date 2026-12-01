@@ -134,6 +134,7 @@
     background-color: hsl(var(--surface-variant, var(--background)));
     color: hsl(var(--on-surface-variant));
     white-space: nowrap;
+    justify-self: start;
   }
 
   &--task-priority.priority-high {
@@ -150,7 +151,7 @@
     padding: 1rem;
 
     &--task-content {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: auto auto 1fr;
       gap: 0.25rem 0.75rem;
     }
 
