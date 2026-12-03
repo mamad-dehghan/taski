@@ -24,9 +24,11 @@ Run from `packages/taski` unless noted.
 - Install: `bun install` in this package. Each package owns its `bun.lock`; there is no root workspace, so don't install from `C:\Code\root`. Use Bun only — never run `npm install` here (it previously modified the linked kitty checkout). Do not add yarn/npm lockfiles.
 - Dev server: `bun run dev` — Vite on port **9119**, opens `/` (the app redirects to today's day view).
 - Build: `bun run build` — this only runs `vite build`; it does **not** type-check.
-- Typecheck: `bun run typecheck` (`tsc --noEmit`). It is clean.
+- Typecheck: `bun run typecheck` — runs the TypeScript 7 compiler on the app and `vite.config.ts`.
+- Lint: `bun run lint` / `bun run lint:fix` — ESLint flat config. Warnings are the current baseline.
+- Format: `bun run format` — Prettier.
 - Tests: `bun test` (Bun's runner; tests live in `tests/`, `bunfig.toml` preloads `fake-indexeddb`).
-- There is no lint script yet. Don't invent `npm test`/`npm run lint`; the root `eslint.config.txt` is not wired up for this package.
+- Toolchain: `typescript` is v6 (the API typescript-eslint needs); `@typescript/native` supplies the v7 `tsc` used by `typecheck`.
 
 ## App structure
 

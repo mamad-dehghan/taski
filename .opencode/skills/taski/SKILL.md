@@ -32,12 +32,15 @@ bun install
 bun run dev        # Vite :9119, opens /
 bun run build      # vite build only, no typecheck
 bun run preview
-bun run typecheck  # tsc --noEmit (clean)
+bun run typecheck  # TypeScript 7 on src + vite.config.ts
+bun run lint       # ESLint (warnings are the current baseline)
+bun run lint:fix
+bun run format     # Prettier
 bun test           # Bun test runner, tests/ directory
 ```
 
 - Use **Bun only**. Never run `npm install` here; it previously modified the linked kitty checkout.
-- There is no lint script wired up.
+- `typescript` is v6 because typescript-eslint does not support TS 7 yet; `@typescript/native` provides the v7 `tsc` used by `typecheck`.
 
 ## Source map
 
