@@ -39,6 +39,8 @@ bun run format     # Prettier
 bun test           # Bun test runner, tests/ directory
 ```
 
+- A Husky pre-commit hook runs `lint-staged`: staged TS/JS gets `eslint --fix` + Prettier, other staged text files get Prettier.
+
 - Use **Bun only**. Never run `npm install` here; it previously modified the linked kitty checkout.
 - `typescript` is v6 because typescript-eslint does not support TS 7 yet; `@typescript/native` provides the v7 `tsc` used by `typecheck`.
 

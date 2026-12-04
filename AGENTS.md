@@ -27,6 +27,7 @@ Run from `packages/taski` unless noted.
 - Typecheck: `bun run typecheck` — runs the TypeScript 7 compiler on the app and `vite.config.ts`.
 - Lint: `bun run lint` / `bun run lint:fix` — ESLint flat config. Warnings are the current baseline.
 - Format: `bun run format` — Prettier.
+- Pre-commit: `bun install` runs `husky`; `lint-staged` auto-fixes staged `*.{ts,tsx,js,mjs,cjs}` with ESLint + Prettier and formats other staged text files with Prettier.
 - Tests: `bun test` (Bun's runner; tests live in `tests/`, `bunfig.toml` preloads `fake-indexeddb`).
 - Toolchain: `typescript` is v6 (the API typescript-eslint needs); `@typescript/native` supplies the v7 `tsc` used by `typecheck`.
 

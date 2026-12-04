@@ -12,7 +12,17 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "test": "bun test"
+    "test": "bun test",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,scss,css,html,yml,yaml}": [
+      "prettier --write"
+    ]
   },
   "dependencies": {
     "colortranslator": "^3.0.2",
@@ -43,6 +53,8 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "fake-indexeddb": "^6.2.8",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.10.2",
     "prop-types": "^15.8.1",
     "sass": "^1.62.1",
