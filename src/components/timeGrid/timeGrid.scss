@@ -1,0 +1,139 @@
+@use "kitty/scss/palette";
+@use "kitty/scss/elevation";
+@use "kitty/scss/typography";
+
+.time-grid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background-color: hsl(var(--background));
+
+  &--header {
+    display: grid;
+    z-index: 2;
+    background-color: hsl(var(--background));
+    border-block-end: 1px solid hsl(var(--on-surface-variant));
+  }
+
+  &--corner {
+    border-inline-end: 1px solid hsl(var(--on-surface-variant));
+  }
+
+  &--day-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 6px 4px;
+    border-inline-start: 1px solid hsl(var(--on-surface-variant));
+  }
+
+  &--weekday {
+    color: hsl(var(--on-background));
+    @include typography.titleSmall();
+  }
+
+  &--date {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-radius: var(--radius-full);
+  }
+
+  &--all-day {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 2px;
+    min-width: 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &--body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+  }
+
+  &--hours {
+    display: grid;
+    grid-template-rows: repeat(24, 40px);
+  }
+
+  &--hour {
+    position: relative;
+    border-inline-end: 1px solid hsl(var(--on-surface-variant));
+    border-block-end: 1px solid hsl(var(--on-surface-variant));
+  }
+
+  &--hour-label {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 4px;
+    font-size: 0.625rem;
+    color: hsla(var(--on-background), 0.7);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  &--task {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: start;
+    cursor: pointer;
+    appearance: none;
+    background-color: transparent;
+    padding: 1px 4px;
+    color: hsl(var(--on-primary-container));
+    border: 1px solid var(--category-color, hsl(var(--on-background)));
+    border-inline-width: 0.5rem 2px;
+    border-radius: 4px 18px 18px 4px;
+    font-family: monospace;
+    font-size: 0.75rem;
+    @include elevation.elevation-2();
+    @include palette.state-layer(var(--on-primary-container));
+
+    &.done {
+      text-decoration: line-through hsla(var(--on-background), 0.5);
+    }
+  }
+
+  &--all-day-task {
+    width: calc(100% - 8px);
+    margin-inline: 4px;
+  }
+}
+
+.day-column {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(24, 40px);
+  min-width: 0;
+  border-inline-start: 1px solid hsl(var(--on-surface-variant));
+
+  &--hour {
+    border-block-end: 1px solid hsl(var(--on-surface-variant));
+  }
+
+  &--task {
+    position: absolute;
+    inset-inline: 2px;
+    top: var(--start);
+    height: var(--duration);
+    width: auto;
+    min-height: 1.75rem;
+    padding-block: 2px;
+    white-space: normal;
+    z-index: 1;
+  }
+}

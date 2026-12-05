@@ -14,18 +14,20 @@ enum Month {
     September = "September",
     October = "October",
     November = "November",
-    December = "December"
+    December = "December",
 }
 
-export const monthDetails = Object.freeze<{
-    reference: Month,
-    fullName: string,
-    shortName: string,
-    order: number,
-    length: number,
-    daysBefore: number,
-    hasLeap: boolean
-}[]>([
+export const monthDetails = Object.freeze<
+    {
+        reference: Month;
+        fullName: string;
+        shortName: string;
+        order: number;
+        length: number;
+        daysBefore: number;
+        hasLeap: boolean;
+    }[]
+>([
     {
         reference: Month.January,
         fullName: "January",
@@ -33,7 +35,7 @@ export const monthDetails = Object.freeze<{
         order: 1,
         length: 31,
         daysBefore: 0,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.February,
@@ -42,7 +44,7 @@ export const monthDetails = Object.freeze<{
         order: 2,
         length: 28,
         daysBefore: 31,
-        hasLeap: true
+        hasLeap: true,
     },
     {
         reference: Month.March,
@@ -51,7 +53,7 @@ export const monthDetails = Object.freeze<{
         order: 3,
         length: 31,
         daysBefore: 59,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.April,
@@ -60,7 +62,7 @@ export const monthDetails = Object.freeze<{
         order: 4,
         length: 30,
         daysBefore: 90,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.May,
@@ -69,7 +71,7 @@ export const monthDetails = Object.freeze<{
         order: 5,
         length: 31,
         daysBefore: 120,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.June,
@@ -78,7 +80,7 @@ export const monthDetails = Object.freeze<{
         order: 6,
         length: 30,
         daysBefore: 151,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.July,
@@ -87,7 +89,7 @@ export const monthDetails = Object.freeze<{
         order: 7,
         length: 31,
         daysBefore: 181,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.August,
@@ -96,7 +98,7 @@ export const monthDetails = Object.freeze<{
         order: 8,
         length: 31,
         daysBefore: 212,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.September,
@@ -105,7 +107,7 @@ export const monthDetails = Object.freeze<{
         order: 9,
         length: 30,
         daysBefore: 243,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.October,
@@ -114,7 +116,7 @@ export const monthDetails = Object.freeze<{
         order: 10,
         length: 31,
         daysBefore: 273,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.November,
@@ -123,7 +125,7 @@ export const monthDetails = Object.freeze<{
         order: 11,
         length: 30,
         daysBefore: 304,
-        hasLeap: false
+        hasLeap: false,
     },
     {
         reference: Month.December,
@@ -132,26 +134,28 @@ export const monthDetails = Object.freeze<{
         order: 12,
         length: 31,
         daysBefore: 334,
-        hasLeap: false
-    }
-])
+        hasLeap: false,
+    },
+]);
 
 export const useMonthDet = () => {
-    const {dayjsLocal} = useContext(CalendarContext)
-    return Array.from({length: 12}).map((_, i) => dayjsLocal(dayjs(new Date())).startOf('year').set('month', i))
-}
+    const {dayjsLocal} = useContext(CalendarContext);
+    return Array.from({length: 12}).map((_, i) =>
+        dayjsLocal(dayjs(new Date())).startOf("year").set("month", i)
+    );
+};
 
 // .. TODO: check for leap year
 const getPreviousMonth = (date: Date) => {
-    return monthDetails[(date.getMonth() + 11) % 12]
-}
+    return monthDetails[(date.getMonth() + 11) % 12];
+};
 // const getNextMonth = (date: Date) => {
 //     return monthDetails[(date.getMonth() + 1) % 12]
 // }
 // const getMonthInfo = (date: Date) => {
 //     return monthDetails[date.getMonth()]
 // }
-const getCurrentMonthLength = (date: Date) => monthDetails[date.getMonth()].length
+const getCurrentMonthLength = (date: Date) => monthDetails[date.getMonth()].length;
 // export const createMonthObject = (date: Date) => {
 //     const dayInWeek = date.getDay();
 //     const dayInMonth = date.getDate();
@@ -192,26 +196,37 @@ const getCurrentMonthLength = (date: Date) => monthDetails[date.getMonth()].leng
 //     }
 // }
 export const useMonthObject = (date: Dayjs) => {
-    const {dayjsLocal} = useContext(CalendarContext)
-    const [list, setList] = useState<Dayjs[]>(calcMonthObject(date, dayjsLocal))
+    const {dayjsLocal} = useContext(CalendarContext);
+    const [list, setList] = useState<Dayjs[]>(calcMonthObject(date, dayjsLocal));
     useEffect(() => {
-        setList(calcMonthObject(date, dayjsLocal))
+        setList(calcMonthObject(date, dayjsLocal));
     }, [date]);
 
-    return list
-}
+    return list;
+};
+export const getMonthCellTasks = <T>(tasks: T[], limit = 2): {visible: T[]; more: number} => ({
+    visible: tasks.slice(0, limit),
+    more: Math.max(tasks.length - limit, 0),
+});
+
 const calcMonthObject = (date: Dayjs, dayjsLocal: (a: Dayjs) => dayjs.Dayjs): Dayjs[] => {
-    const firstCurrMonDay = dayjsLocal(dayjs(date)).set('D', 1);
+    const firstCurrMonDay = dayjsLocal(dayjs(date)).set("D", 1);
     // console.log("f", firstCurrMonDay.toDate())
-    const lastCurrMonDay = firstCurrMonDay.endOf('month').startOf('day');
+    const lastCurrMonDay = firstCurrMonDay.endOf("month").startOf("day");
     // console.log("l", lastCurrMonDay.toDate())
     const currMonLength = lastCurrMonDay.get("D");
     // console.log("len", currMonLength)
-    const preMonDays = dayjsLocal(dayjs(firstCurrMonDay)).get('d');
+    const preMonDays = dayjsLocal(dayjs(firstCurrMonDay)).get("d");
     // console.log("pre", preMonDays)
-    const nextMonthDays = 6 - dayjsLocal(dayjs(lastCurrMonDay)).get('d');
-    const preMonth = Array.from({length: preMonDays}).map((_, i) => dayjsLocal(dayjs(firstCurrMonDay)).subtract(i + 1, 'day')).reverse()
-    const currMonth = Array.from({length: currMonLength}).map((_, i) => dayjsLocal(dayjs(firstCurrMonDay)).add(i, 'day'))
-    const nextMonth = Array.from({length: nextMonthDays}).map((_, i) => dayjsLocal(dayjs(lastCurrMonDay)).add(i + 1, 'day'))
-    return [...preMonth, ...currMonth, ...nextMonth]
-}
+    const nextMonthDays = 6 - dayjsLocal(dayjs(lastCurrMonDay)).get("d");
+    const preMonth = Array.from({length: preMonDays})
+        .map((_, i) => dayjsLocal(dayjs(firstCurrMonDay)).subtract(i + 1, "day"))
+        .reverse();
+    const currMonth = Array.from({length: currMonLength}).map((_, i) =>
+        dayjsLocal(dayjs(firstCurrMonDay)).add(i, "day")
+    );
+    const nextMonth = Array.from({length: nextMonthDays}).map((_, i) =>
+        dayjsLocal(dayjs(lastCurrMonDay)).add(i + 1, "day")
+    );
+    return [...preMonth, ...currMonth, ...nextMonth];
+};

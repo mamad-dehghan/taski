@@ -1,0 +1,67 @@
+@use "kitty/scss/elevation";
+@use "kitty/scss/typography";
+
+.task-rich-tooltip {
+  @include elevation.elevation-4();
+  @include elevation.elevation-shadow-4();
+  padding-inline: 2px;
+  padding-block: 2px;
+  border-radius: var(--radius-small);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .task-rich-tooltip--category {
+    color: hsl(var(--on-background));
+    border-radius: inherit;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    padding-inline: 4px;
+    text-align: center;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    @include typography.titleSmall();
+
+    &:empty {
+      display: none;
+
+      & + .task-rich-tooltip--content {
+        border-top-right-radius: inherit;
+        border-top-left-radius: inherit;
+      }
+    }
+
+    &:not(:empty) {
+      &::after {
+        content: " ";
+        display: inline-block;
+        vertical-align: middle;
+        border-radius: var(--radius-full);
+        background-color: var(--category-color, var(--on-background));
+        width: 1rem;
+        height: 1rem;
+        aspect-ratio: 1;
+        margin-inline-start: 0.5rem;
+      }
+    }
+  }
+
+  .task-rich-tooltip--content {
+    @include typography.bodyMedium();
+    background-color: hsl(var(--background));
+    color: hsl(var(--on-background));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: inherit;
+    border-top-right-radius: 0;
+    border-top-left-radius: 0;
+    padding: 4px;
+
+    .task-rich-tooltip--title {
+      @include typography.ellipsisText();
+    }
+  }
+}

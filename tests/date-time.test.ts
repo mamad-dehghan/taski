@@ -1,5 +1,12 @@
 import {describe, expect, it} from "bun:test";
-import {clampToDay, from12Hour, mergeDate, mergeTime, to12Hour} from "../src/utils/calendar/dateTime";
+import {
+    clampToDay,
+    dayRangePercent,
+    from12Hour,
+    mergeDate,
+    mergeTime,
+    to12Hour,
+} from "../src/utils/calendar/dateTime";
 
 const at = (year: number, month: number, day: number, hour: number, minute: number) =>
     new Date(year, month, day, hour, minute, 0, 0);
@@ -22,7 +29,9 @@ describe("date/time merging", () => {
         const noon = mergeTime(current, 12, 30);
         const late = mergeTime(current, 23, 59);
 
-        expect([midnight.getDate(), midnight.getHours(), midnight.getMinutes()]).toEqual([27, 0, 5]);
+        expect([midnight.getDate(), midnight.getHours(), midnight.getMinutes()]).toEqual([
+            27, 0, 5,
+        ]);
         expect([noon.getDate(), noon.getHours(), noon.getMinutes()]).toEqual([27, 12, 30]);
         expect([late.getDate(), late.getHours(), late.getMinutes()]).toEqual([27, 23, 59]);
     });
@@ -38,8 +47,14 @@ describe("date/time merging", () => {
     it("converts the 12-hour clock back without shifting the date", () => {
         const current = at(2026, 10, 27, 8, 0);
 
-        expect([from12Hour(current, 12, 5, false).getHours(), from12Hour(current, 12, 5, false).getDate()]).toEqual([0, 27]);
-        expect([from12Hour(current, 12, 30, true).getHours(), from12Hour(current, 12, 30, true).getDate()]).toEqual([12, 27]);
+        expect([
+            from12Hour(current, 12, 5, false).getHours(),
+            from12Hour(current, 12, 5, false).getDate(),
+        ]).toEqual([0, 27]);
+        expect([
+            from12Hour(current, 12, 30, true).getHours(),
+            from12Hour(current, 12, 30, true).getDate(),
+        ]).toEqual([12, 27]);
         expect(from12Hour(current, 1, 15, true).getHours()).toBe(13);
         expect(from12Hour(current, 1, 15, false).getHours()).toBe(1);
     });
@@ -74,5 +89,22 @@ describe("clamping tasks to a day", () => {
             dayStart: at(2026, 10, 27, 0, 0).getTime(),
             dayEnd: at(2026, 10, 28, 0, 0).getTime(),
         });
+    });
+
+    it("converts a clamped task into day percentages", () => {
+        const position = dayRangePercent(
+            clampToDay(at(2026, 10, 27, 9, 0), at(2026, 10, 27, 18, 0), day)
+        );
+
+        expect(position.start).toBeCloseTo(37.5);
+        expect(position.duration).toBeCloseTo(37.5);
+    });
+
+    it("converts a multi-day task from midnight to midnight", () => {
+        const range = clampToDay(at(2026, 10, 26, 22, 0), at(2026, 10, 28, 2, 0), day);
+        const position = dayRangePercent(range);
+
+        expect(position.start).toBe(0);
+        expect(position.duration).toBe(100);
     });
 });

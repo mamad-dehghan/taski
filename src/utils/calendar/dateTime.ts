@@ -2,19 +2,19 @@ export const mergeDate = (current: Date, selected: Date): Date => {
     const next = new Date(current);
     next.setFullYear(selected.getFullYear(), selected.getMonth(), selected.getDate());
     return next;
-}
+};
 
 export const mergeTime = (current: Date, hour: number, minute: number): Date => {
     const next = new Date(current);
     next.setHours(hour, minute, 0, 0);
     return next;
-}
+};
 
 export type TwelveHourTime = {
     hour: number;
     minute: number;
     pm: boolean;
-}
+};
 
 export const to12Hour = (date: Date): TwelveHourTime => {
     const hour = date.getHours();
@@ -23,7 +23,7 @@ export const to12Hour = (date: Date): TwelveHourTime => {
         minute: date.getMinutes(),
         pm: hour >= 12,
     };
-}
+};
 
 export const from12Hour = (current: Date, hour: number, minute: number, pm: boolean): Date =>
     mergeTime(current, (hour % 12) + (pm ? 12 : 0), minute);
@@ -33,7 +33,7 @@ export type DayRange = {
     end: number;
     dayStart: number;
     dayEnd: number;
-}
+};
 
 export const clampToDay = (start: Date, end: Date, day: Date): DayRange => {
     const dayStart = new Date(day);
@@ -46,4 +46,12 @@ export const clampToDay = (start: Date, end: Date, day: Date): DayRange => {
         dayStart: dayStart.getTime(),
         dayEnd: dayEnd.getTime(),
     };
-}
+};
+
+export const dayRangePercent = (range: DayRange): {start: number; duration: number} => {
+    const dayLength = range.dayEnd - range.dayStart;
+    return {
+        start: (100 * (range.start - range.dayStart)) / dayLength,
+        duration: (100 * (range.end - range.start)) / dayLength,
+    };
+};

@@ -13,7 +13,9 @@ enum Day {
     Friday = "Friday",
 }
 
-export const dayDetails = Object.freeze<{ reference: Day, fullName: string, shortName: string, order: number }[]>([
+export const dayDetails = Object.freeze<
+    {reference: Day; fullName: string; shortName: string; order: number}[]
+>([
     {
         reference: Day.Saturday,
         fullName: "Saturday",
@@ -56,27 +58,26 @@ export const dayDetails = Object.freeze<{ reference: Day, fullName: string, shor
         shortName: "Fri",
         order: 7,
     },
-])
+]);
 
 export const getDayDetails = (date: Date) => {
-    return dayDetails[(date.getDay() + ORDER_MARGIN + 1) % 7]
-}
+    return dayDetails[(date.getDay() + ORDER_MARGIN + 1) % 7];
+};
 
 export const createDayObject = (date: Date) => {
     const dayInWeek = date.getDay();
     const dayInMonth = date.getDate();
-    const firstDay = date
+    const firstDay = date;
     return {
         firstDay,
-        dayList: [firstDay]
-    }
-
-}
+        dayList: [firstDay],
+    };
+};
 export const useDayObject = (date: Dayjs) => {
-    const {dayjsLocal} = useContext(CalendarContext)
-    const [list, setList] = useState<Dayjs[]>([dayjsLocal(dayjs(date))])
+    const {dayjsLocal} = useContext(CalendarContext);
+    const [list, setList] = useState<Dayjs[]>([dayjsLocal(dayjs(date))]);
     useEffect(() => {
-        setList([dayjsLocal(dayjs(date))])
-    }, []);
-    return list
-}
+        setList([dayjsLocal(dayjs(date))]);
+    }, [date]);
+    return list;
+};
