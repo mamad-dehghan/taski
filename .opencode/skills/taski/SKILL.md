@@ -15,11 +15,11 @@ Read first:
 
 ## Migration status
 
-Phase 0, Phase 1, Phase 1.5, Phase 2 and Phase 3 are complete: React 19, Vite 6, TypeScript 7, kitty **v0.2.0** (`git+…#6962efa`), storage hardening, clean `TaskiDB`, the kitty UI swap, wouter routing, zustand stores and the responsive AppShell.
+Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3 and Phase 4 are complete: React 19, Vite 6, TypeScript 7, kitty **v0.2.0** (`git+…#6962efa`), storage hardening, clean `TaskiDB`, the kitty UI swap, wouter routing, zustand stores, the responsive AppShell and the month/time grid split.
 
 Remaining phases:
 
-- Phase 4 ACell grid refactor, then Phase 5 cleanup. Sync/account is P4b. `weekStartsOn` is deferred until custom week-start math is needed.
+- Phase 5 cleanup. Sync/account is P4b. `weekStartsOn` is deferred until custom week-start math is needed.
 
 Do not half-migrate: if a change touches a target area, either finish that slice or follow the plan phase.
 
@@ -50,7 +50,9 @@ bun test           # Bun test runner, tests/ directory
 - `src/app_router.tsx` — flat `<AppLayout><Switch>` with `/dashboard/calendar/:mode/:day`, `/dashboard/setting` and a redirect to today.
 - `src/pages/` — `calendar`, `setting`. There is no login page.
 - `src/stores/` — `preferences` (persisted hues + calendar system), `taskDialog`, `ui` (active panel).
-- `src/components/cell/ACell.tsx` — day/week/month grid; replaced by the Phase 4 grid.
+- `src/components/monthGrid/` — month grid: CSS grid, first two titles + `+N`, phone date + count badge.
+- `src/components/timeGrid/` — day/week time grid: `--start`/`--duration` blocks, all-day tasks in the header.
+- `src/components/taskTooltip/TaskTooltip.tsx` — shared task tooltip for both grids.
 - `src/components/schedule/ScheduleView.tsx` — monthly agenda.
 - `src/components/datePicker|timePicker|DateAndTimePicker/` — app-specific pickers; keep after kitty migration.
 - `src/components/UI/` — only `Label` and the app-specific anchored `Popup`; generic controls come from kitty.
@@ -118,17 +120,17 @@ bun test           # Bun test runner, tests/ directory
 - phone `<600px`, tablet `600–1023px`, desktop `≥1024px`; `useLayoutTier` maps `window.innerWidth` to the tier.
 - Keep the custom rail + taski logo on desktop/tablet; hide the rail on phones and use the custom bottom nav.
 - Panels: inline on desktop, kitty `Drawer` on tablet, `BottomSheet` on phone; never squeeze the calendar column. Escape and Back close overlay panels.
-- Month cells on phones: date + count badge, 44px date target; desktop/tablet title limits are Phase 4.
+- Month cells on phones: date + count badge, 44px date target; desktop/tablet show two titles + `+N`.
 - Search on tablet/phone uses the anchored popup (header input hidden); a `SearchInput` sheet is still open.
 - PWA: `100dvh`, safe-area insets, 44px targets, no hover-only tooltips on touch; rail and bottom-nav icons need aria-labels.
 
-## Calendar grid (target)
+## Calendar grid
 
-- Data-first: `readTasksForDays` → render.
+- Data-first: one `readTasksForDays` per visible range; always `tasksByDay.get(dayKey) ?? []`.
 - `MonthGrid`/`MonthCell`: CSS grid; at most two task titles + one `+N`; no `reduceRight`, `Wrap`, or per-task "and N other" strings.
-- `TimeGrid`/`DayColumn`/`TaskBlock`: positions via `--start`/`--duration`; fix the old 10-day divisor to 24h.
-- Never index into a stale task matrix; `tasksByDay.get(day) ?? []`.
-- Apply the same one-query pattern to ScheduleView, DatePicker badges, CalendarPanel and SearchBar.
+- `TimeGrid`/`DayColumn`/`TaskBlock`: positions via `--start`/`--duration` over a 24h day; all-day tasks stay in the header.
+- One `useCategoriesById` live query per grid; reuse `TaskTooltip`, do not add per-task category queries.
+- ScheduleView, DatePicker badges, CalendarPanel and SearchBar already use one range query + in-memory grouping.
 
 ## Reserved
 

@@ -1,6 +1,6 @@
 # Taski refactor plan
 
-Status: **Phases 0, 1, 1.5, 2 and 3 complete** — toolchain upgraded, storage hardened, clean `TaskiDB`, kitty UI, wouter routing, zustand stores and the responsive shell. Next: Phase 4 grid refactor.
+Status: **Phases 0, 1, 1.5, 2, 3 and 4 complete** — toolchain upgraded, storage hardened, clean `TaskiDB`, kitty UI, wouter routing, zustand stores, the responsive shell and the calendar grid split. Next: Phase 5 cleanup.
 
 Decisions locked:
 
@@ -143,7 +143,9 @@ Status: **done**.
   <TooltipProvider>
     <ToastProvider>
       <PopupProvider>
-        <ErrorBoundary><AppRouter /></ErrorBoundary>
+        <ErrorBoundary>
+          <AppRouter />
+        </ErrorBoundary>
       </PopupProvider>
     </ToastProvider>
   </TooltipProvider>
@@ -206,7 +208,9 @@ Status: **done**, except `weekStartsOn` (deferred until custom week-start math l
   <Switch>
     <Route path="/dashboard/calendar/:mode/:day" component={Calendar} />
     <Route path="/dashboard/setting" component={Setting} />
-    <Route><Redirect to={todayUrl} /></Route>
+    <Route>
+      <Redirect to={todayUrl} />
+    </Route>
   </Switch>
 </AppLayout>
 ```
@@ -230,15 +234,15 @@ Do not move tasks/categories into zustand; Dexie + `useLiveQuery` stays the data
 
 Breakpoints (app-owned): phone `< 600px`, tablet `600–1023px`, desktop `≥ 1024px`.
 
-| | Desktop | Tablet | Phone |
-| --- | --- | --- | --- |
-| Rail | 72px, logo | 64px, logo | hidden |
-| Logo | rail top | rail top | header |
-| Panels | inline, 340px | kitty `Drawer` overlay | kitty `BottomSheet` |
-| Navigation | rail | rail | bottom nav |
-| Month cell | 2 tasks + `+N` (Phase 4) | 2 tasks + `+N` (Phase 4) | date + count badge, 44px tap |
-| Add | kitty `FAB` | kitty `FAB` | center button in bottom nav |
-| Search | inline | icon + popover | icon + popover; `SearchInput` sheet still open |
+|            | Desktop                  | Tablet                   | Phone                                          |
+| ---------- | ------------------------ | ------------------------ | ---------------------------------------------- |
+| Rail       | 72px, logo               | 64px, logo               | hidden                                         |
+| Logo       | rail top                 | rail top                 | header                                         |
+| Panels     | inline, 340px            | kitty `Drawer` overlay   | kitty `BottomSheet`                            |
+| Navigation | rail                     | rail                     | bottom nav                                     |
+| Month cell | 2 tasks + `+N` (Phase 4) | 2 tasks + `+N` (Phase 4) | date + count badge, 44px tap                   |
+| Add        | kitty `FAB`              | kitty `FAB`              | center button in bottom nav                    |
+| Search     | inline                   | icon + popover           | icon + popover; `SearchInput` sheet still open |
 
 - Panels never expand/squeeze the calendar column on tablet/phone.
 - `useLayoutTier` (not a CSS-only switch) chooses inline panel vs `Drawer` vs `BottomSheet`; the rest of the layout stays CSS-driven.
@@ -251,6 +255,18 @@ Acceptance met: no horizontal overflow at 360, 390, 768, 1024 and 1440 widths; t
 ## Phase 4 — calendar grid refactor
 
 Goal: replace the heavy ACell markup with a data-first grid; apply the same pattern elsewhere.
+
+Status: **done**.
+
+Landed:
+
+- `MonthGrid` + `MonthCell`: plain CSS grid, first two titles + one `+N`, phone date + count badge; no `reduceRight`/`Wrap`/"and N other" strings.
+- `TimeGrid` + `DayColumn` + `TaskBlock`: day/week rendered separately from month; timed blocks use `--start`/`--duration` over a 24-hour day.
+- One `useCategoriesById` live query feeds both grids and ScheduleView; no per-task category query.
+- `ACell.tsx` and `acell.scss` deleted; `useDayObject`/`useWeekObject` effects depend on `[date]`.
+- Shared `TaskTooltip`; SearchBar category filter now compares `task.categoryId`.
+
+Already compliant before this phase, kept as-is: range grouping in `ACell`/`ScheduleView`/`DatePicker`, `CalendarPanel` `useLiveQuery`, and the old `dayTask[index]`/10-day-height bugs were gone from the current `ACell`. The list below records the original problem statement.
 
 ### Data
 
@@ -309,13 +325,13 @@ QA matrix: 4 views × Jalali/Gregorian dates × light/dark × add/edit/delete/al
 
 ## Feature roadmap (after the refactor)
 
-| Priority | Features |
-| --- | --- |
+| Priority                   | Features                                                                                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P1 — data safety & core UX | JSON export/import (versioned), undo delete via toast action, recurring tasks (`daily/weekly/monthly` + interval/until), category CRUD with reassignment, search results that navigate to tasks |
-| P2 — reminders & PWA | per-task reminders + foreground Notification API, install/update prompts, offline fallback page, quick-add FAB |
-| P3 — calendar polish | drag/drop + resize, real day/week timeline with current-time indicator and overlap columns, fa/en i18n + RTL, Jalali/Gregorian toggle, keyboard shortcuts/a11y audit |
-| P4a — events & export | separate `EventModel`, ICS import/export |
-| P4b — sync/account | stable UUIDs, `account` table (uid, name, email, avatar, timestamps), backend, auth. Normalize the reserved event/reminder/user models first |
+| P2 — reminders & PWA       | per-task reminders + foreground Notification API, install/update prompts, offline fallback page, quick-add FAB                                                                                  |
+| P3 — calendar polish       | drag/drop + resize, real day/week timeline with current-time indicator and overlap columns, fa/en i18n + RTL, Jalali/Gregorian toggle, keyboard shortcuts/a11y audit                            |
+| P4a — events & export      | separate `EventModel`, ICS import/export                                                                                                                                                        |
+| P4b — sync/account         | stable UUIDs, `account` table (uid, name, email, avatar, timestamps), backend, auth. Normalize the reserved event/reminder/user models first                                                    |
 
 ## Risks / open items
 

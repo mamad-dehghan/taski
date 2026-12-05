@@ -17,15 +17,15 @@ An offline-first **todo / calendar** app. Everything — categories and tasks �
 
 ## Tech stack
 
-| Area | Stack |
-| --- | --- |
-| UI | React 19 + kitty design system |
-| Build | Vite 6 + TypeScript 7 |
-| Routing | wouter (Phase 3) |
-| State | zustand (UI/preferences) + Dexie (data) |
-| Calendar | dayjs + `jalaliday` |
-| Forms | formik + yup |
-| PWA | `vite-plugin-pwa` |
+| Area     | Stack                                   |
+| -------- | --------------------------------------- |
+| UI       | React 19 + kitty design system          |
+| Build    | Vite 6 + TypeScript 7                   |
+| Routing  | wouter (Phase 3)                        |
+| State    | zustand (UI/preferences) + Dexie (data) |
+| Calendar | dayjs + `jalaliday`                     |
+| Forms    | formik + yup                            |
+| PWA      | `vite-plugin-pwa`                       |
 
 ## Development
 
@@ -54,11 +54,11 @@ bun test
 
 ## Routes
 
-| Route | Description |
-| --- | --- |
+| Route                            | Description                                                                                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/dashboard/calendar/:mode/:day` | Main calendar. `mode` is `day`, `week`, `month` or `schedule`; `day` is **Gregorian** `YYYY-MM-DD`. |
-| `/dashboard/setting` | Appearance settings. |
-| `*` | Redirects to today's day view. |
+| `/dashboard/setting`             | Appearance settings.                                                                                |
+| `*`                              | Redirects to today's day view.                                                                      |
 
 ## Data & storage
 
@@ -81,7 +81,9 @@ src/
 ├─ components/
 │  ├─ UI/                   # Label + anchored popup only
 │  ├─ DateAndTimePicker/    # date + time popup
-│  ├─ cell/                 # day/week/month calendar grid
+│  ├─ monthGrid/            # month grid (two titles + overflow)
+│  ├─ timeGrid/             # day/week time grid
+│  ├─ taskTooltip/          # shared task tooltip
 │  ├─ datePicker/           # Jalali/Gregorian date picker
 │  ├─ timePicker/           # time picker
 │  ├─ dialogs/              # add / edit / show task dialogs (kitty Modal)

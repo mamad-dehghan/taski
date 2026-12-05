@@ -2,7 +2,7 @@
 
 Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend, account or sync yet; the app is implicitly single-user.
 
-> **Migration in progress.** Phases 0, 1, 1.5, 2 and 3 are complete: React 19/Vite 6/TypeScript 7, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#6962efa`), storage hardening, a clean `TaskiDB` schema, the kitty UI swap, wouter routing, zustand stores and the responsive shell. Next is the Phase 4 grid refactor. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
+> **Migration in progress.** Phases 0, 1, 1.5, 2, 3 and 4 are complete: React 19/Vite 6/TypeScript 7, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#6962efa`), storage hardening, a clean `TaskiDB` schema, the kitty UI swap, wouter routing, zustand stores, the responsive shell and the month/time grid split. Next is Phase 5 cleanup. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
 
 ## Refactor status
 
@@ -11,8 +11,8 @@ Taski is an offline-first todo/calendar SPA with **all user data in browser Inde
 - **Phase 1.5 — done:** clean `TaskiDB` v1, dropped the unused `profile` table/login/profile settings, removed the legacy theme migration.
 - **Phase 2 — done:** kitty providers and controls, kitty SCSS, theme persistence, AppLayer popup, old UI removed, `/app` demo removed.
 - **Phase 3 — done:** wouter routing (flat `AppLayout` + `Switch`), zustand preferences/task-dialog/UI stores, and the 3-tier AppShell (rail + inline panel, tablet `Drawer`, phone bottom nav + `BottomSheet`). `weekStartsOn` is deferred until custom week-start math is needed.
-- **Next — Phase 4:** ACell grid refactor — straight month-cell counts, split month vs day/week, apply the same pattern to ScheduleView, DatePicker badges and SearchBar.
-- **Phase 5:** all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
+- **Phase 4 — done:** `MonthGrid`/`MonthCell` (two titles + `+N`, phone count badge) and `TimeGrid`/`DayColumn`/`TaskBlock` (`--start`/`--duration`, 24h), one `useCategoriesById` map, shared `TaskTooltip`; `ACell`/`acell.scss` removed.
+- **Next — Phase 5:** all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
 - **Feature roadmap:** P1 data safety (export/import, undo, recurring, category CRUD, search), P2 reminders/PWA, P3 calendar polish/i18n, P4a events/ICS, P4b sync/account. Details in `docs/REFACTOR_PLAN.md`.
 
 Locked decisions: harden IndexedDB broadly; conflicts are per category; theme hues in `localStorage` and dark mode in the kitty cookie; kitty is a pinned `git+https` snapshot; keep the custom rail/logo but make it responsive; wouter owns URL state; zustand only for UI/preferences; replace every component kitty already exports.
@@ -37,7 +37,7 @@ Run from `packages/taski` unless noted.
 - Real app: `/dashboard/calendar/:mode/:day`, where `mode` is `day | week | month | schedule` and `day` is **Gregorian** `YYYY-MM-DD`. Also `/dashboard/setting`. There is no `/login`.
 - `AppRouter` is a flat `<AppLayout><Switch>…</Switch></AppLayout>` (no outer `Switch`/`Route`); `AppLayout` places `CalendarProvider` once below the routes. Anything else redirects to today's day view. The `/app` demo was removed.
 - `CalendarProvider` reads the route through `useCalendarRoute()` (`useRoute("/dashboard/calendar/:mode/:day")`), validates mode/day and redirects invalid URLs to today.
-- Calendar flow: `pages/calendar/Calendar.tsx` → `components/cell/ACell.tsx` for day/week/month, and `components/schedule/ScheduleView.tsx` for the monthly agenda. Tasks are read once per visible range and grouped by `taskDayKey`; `ACell`'s markup is still the next grid refactor.
+- Calendar flow: `pages/calendar/Calendar.tsx` → `components/monthGrid/MonthGrid.tsx`, `components/timeGrid/TimeGrid.tsx`, and `components/schedule/ScheduleView.tsx` for the monthly agenda. Tasks are read once per visible range and grouped by `taskDayKey`; category colors come from one `useCategoriesById` live query.
 - Task dialogs share the single `components/dialogs/TaskDialogHost.tsx` mounted in `AppLayout`, driven by `useTaskDialogStore`; task writes go through `utils/database/task.ts`; dialogs use kitty `Modal`.
 - `src/stores/`: `preferences` (persisted theme hues + calendar system), `taskDialog` (show/edit) and `ui` (active side panel). Do not put Dexie data in zustand.
 - Layout: `providers/layout/app_layout.tsx` owns the shell, add-task dialog and bottom nav; `app_side_panel.tsx` renders inline on desktop, kitty `Drawer` on tablet and `BottomSheet` on phone via `useLayoutTier`.
