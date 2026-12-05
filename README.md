@@ -2,7 +2,7 @@
 
 An offline-first **todo / calendar** app. Everything — categories and tasks — lives in **IndexedDB**, so there is no backend, no account and no network needed after the first load. The visible calendar is Persian (Jalali), while URLs stay Gregorian.
 
-> **Refactor in progress.** Phases 0, 1, 1.5 and 2 are complete: React 19 + kitty v0.2.0 (`git+https://github.com/mamad-dehghan/kitty.git#6962efa`), IndexedDB hardening, a clean `TaskiDB` schema and the kitty UI swap. The routing/state migration is next; sync/account is planned last. See [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
+> **Refactor in progress.** Phases 0, 1, 1.5, 2, 3 and 4 are complete: React 19 + kitty v0.2.0 (`git+https://github.com/mamad-dehghan/kitty.git#6962efa`), IndexedDB hardening, a clean `TaskiDB` schema, the kitty UI swap, wouter routing, zustand stores, the responsive shell and the month/time grid split. Phase 5 cleanup is next; sync/account is planned last. See [AGENTS.md](AGENTS.md) and [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md).
 
 ## Features
 

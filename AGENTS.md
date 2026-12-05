@@ -94,5 +94,5 @@ Run from `packages/taski` unless noted.
 ## Documentation
 
 - `README.md` — product overview, commands, dependency workflow.
-- `docs/REFACTOR_PLAN.md` — authoritative phases, decisions, schema v2, responsive shell, ACell refactor, roadmap.
+- `docs/REFACTOR_PLAN.md` — authoritative decisions, current invariants, Phase 5 and roadmap.
 - `.opencode/skills/taski/SKILL.md` — working rules and source map for agents.
