@@ -3,13 +3,16 @@
 @use "kitty/scss/typography";
 
 .time-grid {
+  --hour-min-height: 40px;
+
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
   background-color: hsl(var(--background));
 
   &--header {
+    position: sticky;
+    top: 0;
     display: grid;
     z-index: 2;
     background-color: hsl(var(--background));
@@ -56,14 +59,13 @@
 
   &--body {
     flex: 1;
-    min-height: 0;
-    overflow-y: auto;
     display: grid;
+    grid-template-rows: minmax(calc(var(--hour-min-height) * 24), 1fr);
   }
 
   &--hours {
     display: grid;
-    grid-template-rows: repeat(24, 40px);
+    grid-template-rows: repeat(24, minmax(var(--hour-min-height), 1fr));
   }
 
   &--hour {
@@ -117,8 +119,9 @@
 .day-column {
   position: relative;
   display: grid;
-  grid-template-rows: repeat(24, 40px);
+  grid-template-rows: repeat(24, minmax(var(--hour-min-height), 1fr));
   min-width: 0;
+  overflow: hidden;
   border-inline-start: 1px solid hsl(var(--on-surface-variant));
 
   &--hour {
