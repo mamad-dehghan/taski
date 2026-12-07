@@ -209,16 +209,14 @@ export const getMonthCellTasks = <T>(tasks: T[], limit = 2): {visible: T[]; more
     more: Math.max(tasks.length - limit, 0),
 });
 
-const calcMonthObject = (date: Dayjs, dayjsLocal: (a: Dayjs) => dayjs.Dayjs): Dayjs[] => {
+export const calcMonthObject = (date: Dayjs, dayjsLocal: (a: Dayjs) => dayjs.Dayjs): Dayjs[] => {
     const firstCurrMonDay = dayjsLocal(dayjs(date)).set("D", 1);
-    // console.log("f", firstCurrMonDay.toDate())
     const lastCurrMonDay = firstCurrMonDay.endOf("month").startOf("day");
-    // console.log("l", lastCurrMonDay.toDate())
     const currMonLength = lastCurrMonDay.get("D");
-    // console.log("len", currMonLength)
-    const preMonDays = dayjsLocal(dayjs(firstCurrMonDay)).get("d");
-    // console.log("pre", preMonDays)
-    const nextMonthDays = 6 - dayjsLocal(dayjs(lastCurrMonDay)).get("d");
+    // Offset from the locale week start; jalaliday's startOf("week") is 01:00, so diff is unreliable.
+    const weekStartDay = firstCurrMonDay.startOf("week").day();
+    const preMonDays = (firstCurrMonDay.day() - weekStartDay + 7) % 7;
+    const nextMonthDays = 6 - ((lastCurrMonDay.day() - weekStartDay + 7) % 7);
     const preMonth = Array.from({length: preMonDays})
         .map((_, i) => dayjsLocal(dayjs(firstCurrMonDay)).subtract(i + 1, "day"))
         .reverse();
