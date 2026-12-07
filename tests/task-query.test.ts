@@ -45,14 +45,26 @@ describe("task range queries", () => {
     it("includes tasks that start before the range and overlap it", async () => {
         const database = makeDb();
         await database.tasks.bulkAdd([
-            {...task({title: "overlap", startTime: at(9, 23), endTime: at(10, 1)}), startTime: at(9, 23).getTime(), endTime: at(10, 1).getTime()},
-            {...task({title: "inside"}), startTime: at(10, 10).getTime(), endTime: at(10, 11).getTime()},
-            {...task({title: "boundary", startTime: at(11, 0), endTime: at(11, 1)}), startTime: at(11, 0).getTime(), endTime: at(11, 1).getTime()},
+            {
+                ...task({title: "overlap", startTime: at(9, 23), endTime: at(10, 1)}),
+                startTime: at(9, 23).getTime(),
+                endTime: at(10, 1).getTime(),
+            },
+            {
+                ...task({title: "inside"}),
+                startTime: at(10, 10).getTime(),
+                endTime: at(10, 11).getTime(),
+            },
+            {
+                ...task({title: "boundary", startTime: at(11, 0), endTime: at(11, 1)}),
+                startTime: at(11, 0).getTime(),
+                endTime: at(11, 1).getTime(),
+            },
         ]);
 
         const rows = await readTasksInRange(at(10, 0), at(11, 0), database);
 
-        expect(rows.map(row => row.title)).toEqual(["overlap", "inside"]);
+        expect(rows.map((row) => row.title)).toEqual(["overlap", "inside"]);
     });
 
     it("groups multi-day tasks on every overlapping day", async () => {
@@ -65,8 +77,8 @@ describe("task range queries", () => {
 
         const byDay = await readTasksForDays([at(10, 0), at(11, 0)], database);
 
-        expect(byDay.get(taskDayKey(at(10, 0)))?.map(task => task.title)).toEqual(["multi-day"]);
-        expect(byDay.get(taskDayKey(at(11, 0)))?.map(task => task.title)).toEqual(["multi-day"]);
+        expect(byDay.get(taskDayKey(at(10, 0)))?.map((task) => task.title)).toEqual(["multi-day"]);
+        expect(byDay.get(taskDayKey(at(11, 0)))?.map((task) => task.title)).toEqual(["multi-day"]);
     });
 
     it("keeps days with no tasks as empty entries", async () => {
@@ -83,34 +95,54 @@ describe("task conflicts", () => {
         const database = makeDb();
         await createTaskInDatabase(task({categoryId: 1}), database);
 
-        await expect(createTaskInDatabase(task({
-            categoryId: 1,
-            startTime: at(10, 10),
-            endTime: at(10, 30),
-        }), database)).rejects.toThrow("تداخل");
+        await expect(
+            createTaskInDatabase(
+                task({
+                    categoryId: 1,
+                    startTime: at(10, 10),
+                    endTime: at(10, 30),
+                }),
+                database
+            )
+        ).rejects.toThrow("تداخل");
 
-        await expect(createTaskInDatabase(task({
-            categoryId: 2,
-            startTime: at(10, 10),
-            endTime: at(10, 30),
-        }), database)).resolves.toBeNumber();
+        await expect(
+            createTaskInDatabase(
+                task({
+                    categoryId: 2,
+                    startTime: at(10, 10),
+                    endTime: at(10, 30),
+                }),
+                database
+            )
+        ).resolves.toBeNumber();
 
-        await expect(createTaskInDatabase(task({
-            startTime: at(10, 10),
-            endTime: at(10, 30),
-        }), database)).resolves.toBeNumber();
+        await expect(
+            createTaskInDatabase(
+                task({
+                    startTime: at(10, 10),
+                    endTime: at(10, 30),
+                }),
+                database
+            )
+        ).resolves.toBeNumber();
     });
 
     it("does not block all-day tasks", async () => {
         const database = makeDb();
         await createTaskInDatabase(task({categoryId: 1}), database);
 
-        await expect(createTaskInDatabase(task({
-            categoryId: 1,
-            isAllDay: true,
-            startTime: at(10, 10),
-            endTime: at(10, 30),
-        }), database)).resolves.toBeNumber();
+        await expect(
+            createTaskInDatabase(
+                task({
+                    categoryId: 1,
+                    isAllDay: true,
+                    startTime: at(10, 10),
+                    endTime: at(10, 30),
+                }),
+                database
+            )
+        ).resolves.toBeNumber();
     });
 
     it("excludes the edited task from its own conflict check", async () => {
@@ -118,10 +150,54 @@ describe("task conflicts", () => {
         const id = await createTaskInDatabase(task({categoryId: 1}), database);
         const stored = await database.tasks.get(id);
 
-        await expect(updateTaskInDatabase({
-            ...task({categoryId: 1}),
-            id,
-            title: stored?.title ?? "task",
-        }, database)).resolves.toMatchObject({id});
+        await expect(
+            updateTaskInDatabase(
+                {
+                    ...task({categoryId: 1}),
+                    id,
+                    title: stored?.title ?? "task",
+                },
+                database
+            )
+        ).resolves.toMatchObject({id});
+    });
+});
+
+describe("task times", () => {
+    it("normalizes an all-day task to the start and end of its start day", async () => {
+        const database = makeDb();
+        const id = await createTaskInDatabase(
+            task({
+                isAllDay: true,
+                startTime: at(11, 0),
+                endTime: at(10, 13),
+            }),
+            database
+        );
+
+        const stored = await database.tasks.get(id);
+        expect(stored?.startTime).toBe(at(11, 0).getTime());
+        expect(stored?.endTime).toBe(new Date(2024, 4, 11, 23, 59, 59, 999).getTime());
+
+        const byDay = await readTasksForDays([at(11, 0)], database);
+        expect(byDay.get(taskDayKey(at(11, 0)))?.map((item) => item.title)).toEqual(["task"]);
+    });
+
+    it("rejects a timed task whose end is not after its start", async () => {
+        const database = makeDb();
+        const id = await createTaskInDatabase(task(), database);
+
+        await expect(createTaskInDatabase(task({endTime: at(10, 10)}), database)).rejects.toThrow(
+            "End time must be after start time."
+        );
+        await expect(
+            updateTaskInDatabase(
+                {
+                    ...task({endTime: at(10, 9)}),
+                    id,
+                },
+                database
+            )
+        ).rejects.toThrow("End time must be after start time.");
     });
 });
