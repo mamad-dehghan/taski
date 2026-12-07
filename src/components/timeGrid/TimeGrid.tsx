@@ -9,7 +9,7 @@ import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import {CalendarShowModel, calendarDayUrl} from "../../utils/calendar/calendar";
 import {useDayObject} from "../../utils/calendar/day";
 import {useWeekObject} from "../../utils/calendar/week";
-import {clampToDay, dayRangePercent} from "../../utils/calendar/dateTime";
+import {clampToDay, dayRangePercent, formatHourLabel} from "../../utils/calendar/dateTime";
 import {readTasksForDays, taskDayKey} from "../../utils/database/task";
 import {useCategoriesById} from "../../utils/hooks/useCategoriesById";
 import {useTaskDialogStore} from "../../stores/taskDialog";
@@ -78,9 +78,7 @@ export const TimeGrid = ({date, mode}: props) => {
                 <div className="time-grid--hours">
                     {Array.from({length: 24}).map((_, hour) => (
                         <div key={hour} className="time-grid--hour">
-                            <span className="time-grid--hour-label">
-                                {(hour % 12) + 1} {hour < 11 ? "AM" : "PM"}
-                            </span>
+                            <span className="time-grid--hour-label">{formatHourLabel(hour)}</span>
                         </div>
                     ))}
                 </div>

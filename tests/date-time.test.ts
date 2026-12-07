@@ -2,6 +2,7 @@ import {describe, expect, it} from "bun:test";
 import {
     clampToDay,
     dayRangePercent,
+    formatHourLabel,
     from12Hour,
     mergeDate,
     mergeTime,
@@ -57,6 +58,21 @@ describe("date/time merging", () => {
         ]).toEqual([12, 27]);
         expect(from12Hour(current, 1, 15, true).getHours()).toBe(13);
         expect(from12Hour(current, 1, 15, false).getHours()).toBe(1);
+    });
+});
+
+describe("hour labels", () => {
+    it("labels midnight, noon and the last hour of the day correctly", () => {
+        expect(formatHourLabel(0)).toBe("12 AM");
+        expect(formatHourLabel(11)).toBe("11 AM");
+        expect(formatHourLabel(12)).toBe("12 PM");
+        expect(formatHourLabel(23)).toBe("11 PM");
+    });
+
+    it("produces one unique label per hour of the day", () => {
+        const labels = Array.from({length: 24}, (_, hour) => formatHourLabel(hour));
+
+        expect(new Set(labels).size).toBe(24);
     });
 });
 
