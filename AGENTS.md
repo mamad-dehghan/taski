@@ -2,7 +2,7 @@
 
 Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend, account or sync yet; the app is implicitly single-user.
 
-> **Migration in progress.** Phases 0, 1, 1.5, 2, 3 and 4 are complete: React 19/Vite 6/TypeScript 7, kitty **v0.2.0** (`git+https://github.com/mamad-dehghan/kitty.git#6962efa`), storage hardening, a clean `TaskiDB` schema, the kitty UI swap, wouter routing, zustand stores, the responsive shell and the month/time grid split. Next is Phase 5 cleanup. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
+> **Migration in progress.** Phases 0, 1, 1.5, 2, 3 and 4 are complete: React 19/Vite 6/TypeScript 7, kitty **main @ 726b301** (`git+https://github.com/mamad-dehghan/kitty.git#726b301`), storage hardening, a clean `TaskiDB` schema, the kitty UI swap, wouter routing, zustand stores, the responsive shell and the month/time grid split. Next is Phase 5 cleanup. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
 
 ## Refactor status
 
@@ -74,7 +74,7 @@ Run from `packages/taski` unless noted.
 
 ## Kitty dependency
 
-- Pinned: `"kitty": "git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867"` (v0.2.0). Bump deliberately; never point at a branch.
+- Pinned: `"kitty": "git+https://github.com/mamad-dehghan/kitty.git#726b301eeb2489a651bd200528c002fc5f85558f"` (latest `main`; package version 0.2.0 with unreleased changes). Bump deliberately; never point at a branch.
 - kitty is installed as a copy in `node_modules`; this package must never modify `../kitty`.
 - Use Bun only. Never run `npm install` here.
 - Keep `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.

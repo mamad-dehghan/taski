@@ -31,7 +31,7 @@
     "focus-trap-react": "^10.2.3",
     "formik": "^2.4.5",
     "jalaliday": "^2.3.0",
-    "kitty": "git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867",
+    "kitty": "git+https://github.com/mamad-dehghan/kitty.git#726b301eeb2489a651bd200528c002fc5f85558f",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "wouter": "^3.13.0",

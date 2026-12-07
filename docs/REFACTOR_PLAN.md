@@ -54,7 +54,7 @@ this.version(1).stores({
 
 ### kitty
 
-- Pinned to v0.2.0: `git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867`. Bump deliberately; never point at a branch.
+- Pinned to the latest `main` commit: `git+https://github.com/mamad-dehghan/kitty.git#726b301eeb2489a651bd200528c002fc5f85558f` (package version 0.2.0 with unreleased changes). Bump deliberately; never point at a branch.
 - Bun only. `npm install` here previously modified the linked kitty checkout.
 - Keep `resolve.dedupe: ["react", "react-dom"]` in `vite.config.ts`.
 - Offline fallback: `bun pm pack` in kitty, then depend on `file:./vendor/kitty-<version>.tgz`.
@@ -80,7 +80,7 @@ this.version(1).stores({
 
 ## Risks / open items
 
-- kitty is pinned at v0.2.0; bumping needs a kitty push + reinstall. A clean git install needs network; use the tarball fallback for offline installs.
+- kitty is pinned to a `main` commit (726b301); bumping needs a kitty push + reinstall. A clean git install needs network; use the tarball fallback for offline installs.
 - The anchored popup is app-owned but uses kitty `AppLayer` and portals into `#theme-provider`; keep that behavior when touching overlays.
 - Phone/tablet search still uses the anchored popup (header input hidden under 1024px); the `SearchInput` sheet is still open.
 - `weekStartsOn` is not in the preferences store; it needs custom week-start math before the toggle is useful.

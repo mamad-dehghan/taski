@@ -15,7 +15,7 @@ Read first:
 
 ## Migration status
 
-Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3 and Phase 4 are complete: React 19, Vite 6, TypeScript 7, kitty **v0.2.0** (`git+…#6962efa`), storage hardening, clean `TaskiDB`, the kitty UI swap, wouter routing, zustand stores, the responsive AppShell and the month/time grid split.
+Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3 and Phase 4 are complete: React 19, Vite 6, TypeScript 7, kitty **main @ 726b301** (`git+…#726b301`), storage hardening, clean `TaskiDB`, the kitty UI swap, wouter routing, zustand stores, the responsive AppShell and the month/time grid split.
 
 Remaining phases:
 
@@ -94,7 +94,7 @@ bun test           # Bun test runner, tests/ directory
 ## kitty rules
 
 - kitty is a React 19 design system consumed as a pinned git commit:
-  `git+https://github.com/mamad-dehghan/kitty.git#6962efadf2127befd5807976c69c5f6be2fe2867` (v0.2.0).
+  `git+https://github.com/mamad-dehghan/kitty.git#726b301eeb2489a651bd200528c002fc5f85558f` (latest `main`; package version 0.2.0 with unreleased changes).
 - Do not edit `../kitty` from this repo. Request changes in kitty, push, then bump the pin.
 - Never run `npm install`; Bun installs a copy into `node_modules`.
 - Keep `resolve.dedupe: ["react", "react-dom"]`.
