@@ -92,16 +92,26 @@ const normalizeTaskTimes = <T extends Pick<TaskModel, "startTime" | "endTime" | 
     return task;
 };
 
+const assertNoConflict = async (
+    task: Pick<TaskModel, "startTime" | "endTime" | "categoryId" | "isAllDay">,
+    excludeId: number | undefined,
+    database: TaskiDB
+): Promise<void> => {
+    const conflictTask = await getConflictTask(task, excludeId, database);
+    if (conflictTask) {
+        throw new Error("رویداد با رویدادی دیگر تداخل دارد.", {cause: "Conflict"});
+    }
+};
+
 export const createTaskInDatabase = async (
     task: Omit<TaskModel, "id">,
     database: TaskiDB = db
 ): Promise<number> => {
     const normalizedTask = normalizeTaskTimes(task);
-    const conflictTask = await getConflictTask(normalizedTask, undefined, database);
-    if (conflictTask) {
-        throw new Error("رویداد با رویدادی دیگر تداخل دارد.", {cause: "Conflict"});
-    }
-    return await database.tasks.add(convertToDexieTaskModel(normalizedTask));
+    return database.transaction("rw", database.tasks, async () => {
+        await assertNoConflict(normalizedTask, undefined, database);
+        return database.tasks.add(convertToDexieTaskModel(normalizedTask));
+    });
 };
 
 export const updateTaskInDatabase = async (
@@ -109,14 +119,13 @@ export const updateTaskInDatabase = async (
     database: TaskiDB = db
 ): Promise<TaskModel> => {
     const normalizedTask = normalizeTaskTimes(task);
-    const conflictTask = await getConflictTask(normalizedTask, id, database);
-    if (conflictTask) {
-        throw new Error("رویداد با رویدادی دیگر تداخل دارد.", {cause: "Conflict"});
-    }
-    const convertedTask = convertToDexieTaskModel(normalizedTask);
-    const updated = await database.tasks.update(id, convertedTask);
-    if (!updated) throw new Error("Task not found.");
-    return {id, ...normalizedTask};
+    return database.transaction("rw", database.tasks, async () => {
+        await assertNoConflict(normalizedTask, id, database);
+        const convertedTask = convertToDexieTaskModel(normalizedTask);
+        const updated = await database.tasks.update(id, convertedTask);
+        if (!updated) throw new Error("Task not found.");
+        return {id, ...normalizedTask};
+    });
 };
 
 export const updateTaskDoneInDatabase = async (

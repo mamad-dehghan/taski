@@ -145,6 +145,18 @@ describe("task conflicts", () => {
         ).resolves.toBeNumber();
     });
 
+    it("keeps concurrent creates in the same window atomic", async () => {
+        const database = makeDb();
+
+        const results = await Promise.allSettled([
+            createTaskInDatabase(task({categoryId: 1}), database),
+            createTaskInDatabase(task({categoryId: 1}), database),
+        ]);
+
+        expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
+        expect(await database.tasks.count()).toBe(1);
+    });
+
     it("excludes the edited task from its own conflict check", async () => {
         const database = makeDb();
         const id = await createTaskInDatabase(task({categoryId: 1}), database);
