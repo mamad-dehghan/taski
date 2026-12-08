@@ -33,6 +33,22 @@ describe("task dialog store", () => {
         expect(useTaskDialogStore.getState().mode).toBeNull();
         expect(useTaskDialogStore.getState().task).toEqual(task);
     });
+
+    it("keeps a done toggle in the snapshot used by the edit dialog", () => {
+        const task = makeTask();
+        const store = useTaskDialogStore.getState();
+
+        store.openShow(task);
+        store.setTaskDone(task.id, true);
+        store.setTaskDone(task.id + 1, false);
+
+        const updated = useTaskDialogStore.getState().task;
+        expect(updated?.isDone).toBe(true);
+
+        store.openEdit(updated ?? task);
+        expect(useTaskDialogStore.getState().mode).toBe("edit");
+        expect(useTaskDialogStore.getState().task?.isDone).toBe(true);
+    });
 });
 
 describe("ui store", () => {
@@ -57,16 +73,22 @@ describe("ui store", () => {
 });
 
 describe("preferences store", () => {
-    beforeEach(() => usePreferencesStore.setState({
-        themeHues: defaultThemeHues,
-        calendarSystem: "jalali",
-    }));
+    beforeEach(() =>
+        usePreferencesStore.setState({
+            themeHues: defaultThemeHues,
+            calendarSystem: "jalali",
+        })
+    );
 
     it("updates hues and the calendar system", () => {
         usePreferencesStore.getState().setThemeHues({primary: 10, secondary: 20, tertiary: 30});
         usePreferencesStore.getState().setCalendarSystem("gregory");
 
-        expect(usePreferencesStore.getState().themeHues).toEqual({primary: 10, secondary: 20, tertiary: 30});
+        expect(usePreferencesStore.getState().themeHues).toEqual({
+            primary: 10,
+            secondary: 20,
+            tertiary: 30,
+        });
         expect(usePreferencesStore.getState().calendarSystem).toBe("gregory");
     });
 });
