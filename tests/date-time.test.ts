@@ -3,6 +3,7 @@ import {
     clampToDay,
     dayRangePercent,
     dayRangePosition,
+    formatClampedTime,
     formatHourLabel,
     from12Hour,
     mergeDate,
@@ -123,6 +124,28 @@ describe("clamping tasks to a day", () => {
 
         expect(new Date(range.start).getTime()).toBe(at(2026, 10, 27, 22, 0).getTime());
         expect(new Date(range.end).getTime()).toBe(at(2026, 10, 28, 0, 0).getTime());
+    });
+
+    it("formats a cross-day task clipped to each shown day", () => {
+        const format = (value: Date) =>
+            `${value.getHours()}:${String(value.getMinutes()).padStart(2, "0")}`;
+
+        expect(
+            formatClampedTime(
+                at(2026, 10, 27, 22, 0),
+                at(2026, 10, 28, 2, 0),
+                at(2026, 10, 27, 0, 0),
+                format
+            )
+        ).toBe("22:00 – 0:00");
+        expect(
+            formatClampedTime(
+                at(2026, 10, 27, 22, 0),
+                at(2026, 10, 28, 2, 0),
+                at(2026, 10, 28, 0, 0),
+                format
+            )
+        ).toBe("0:00 – 2:00");
     });
 
     it("leaves a same-day task untouched", () => {

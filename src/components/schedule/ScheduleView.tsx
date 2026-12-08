@@ -6,6 +6,7 @@ import {useLiveQuery} from "dexie-react-hooks";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import {useMonthObject} from "../../utils/calendar/month";
 import {calendarDayUrl} from "../../utils/calendar/calendar";
+import {formatClampedTime} from "../../utils/calendar/dateTime";
 import {readTasksForDays, taskDayKey, updateTaskDoneInDatabase} from "../../utils/database/task";
 import {TaskModel} from "../../utils/dataModels/task";
 import {CategoryModel} from "../../utils/dataModels/category";
@@ -93,6 +94,7 @@ export const ScheduleView = () => {
                                 <ScheduleTaskRow
                                     key={task.id}
                                     task={task}
+                                    day={item.day}
                                     category={categories.get(task.categoryId ?? -1)}
                                     onOpen={() => openShow(task)}
                                 />
@@ -107,11 +109,12 @@ export const ScheduleView = () => {
 
 type scheduleTaskRowProps = {
     task: TaskModel;
+    day: Dayjs;
     category?: CategoryModel;
     onOpen: () => void;
 };
 
-const ScheduleTaskRow = ({task, category, onOpen}: scheduleTaskRowProps) => {
+const ScheduleTaskRow = ({task, day, category, onOpen}: scheduleTaskRowProps) => {
     const {dayjsLocal} = useContext(CalendarContext);
     const {toast} = useToast();
     const [isDone, setIsDone] = useState<boolean>(task.isDone);
@@ -147,7 +150,9 @@ const ScheduleTaskRow = ({task, category, onOpen}: scheduleTaskRowProps) => {
                 <span className="schedule-view--task-time">
                     {task.isAllDay
                         ? "All day"
-                        : `${dayjsLocal(dayjs(task.startTime)).format("HH:mm")} – ${dayjsLocal(dayjs(task.endTime)).format("HH:mm")}`}
+                        : formatClampedTime(task.startTime, task.endTime, day.toDate(), (value) =>
+                              dayjsLocal(dayjs(value)).format("HH:mm")
+                          )}
                 </span>
                 <span className="schedule-view--task-title">{task.title}</span>
                 <span className={`schedule-view--task-priority priority-${task.priority}`}>

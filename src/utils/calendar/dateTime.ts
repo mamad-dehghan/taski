@@ -77,3 +77,13 @@ export const dayRangePercent = (range: DayRange): {start: number; duration: numb
         duration: (100 * (range.end - range.start)) / dayLength,
     };
 };
+
+export const formatClampedTime = (
+    start: Date,
+    end: Date,
+    day: Date,
+    format: (value: Date) => string
+): string => {
+    const range = clampToDay(start, end, day);
+    return `${format(new Date(range.start))} – ${format(new Date(range.end))}`;
+};
