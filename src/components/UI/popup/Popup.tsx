@@ -11,17 +11,9 @@ type props = {
     children: ReactNode;
     position?: PopupPosition | ((parentId?: string, nested?: boolean) => PopupPosition);
 };
-// [{vertical: "bottom", horizontal: "center"}, {vertical: "top", horizontal: "center"}]
 export const Popup = ({children, open = true, target, onClose, id, position, margins}: props) => {
     const {parentId, nested} = useContext<singlePopupContextType>(singlePopupContext);
-    // console.log(parentId, "parent id", id)
     const {hidePopup, showPopup} = usePopup();
-    // useEffect(() => {
-    //     return () => {
-    //         // hidePopup(id)
-    //         console.log("close return")
-    //     }
-    // }, []);
     useEffect(() => {
         if (target && open) {
             showPopup(
@@ -48,18 +40,11 @@ export const Popup = ({children, open = true, target, onClose, id, position, mar
                             </SinglePopupProvider>
                         </div>
                     ),
-                    //     <DatePicker onChange={({start}) => {
-                    //     console.log(start);
-                    //     form.setFieldValue('startTime', start)
-                    //     onClose()
-                    // }} multiSelect={false} />
                 },
                 parentId
             );
-            // console.log("open", id)
         } else {
             hidePopup(id);
-            // console.log("close", id)
         }
     }, [target, parentId, open]);
 

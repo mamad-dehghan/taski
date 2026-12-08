@@ -32,9 +32,6 @@ export const DateAndTimePicker = ({
     useEffect(() => {
         innerValueRef.current = innerValue;
     }, [innerValue]);
-    // const handleChange = useCallback((value:Date)=>{
-    //     setInnerValue(value)
-    // },[])
     useEffect(() => {
         setInnerValue(value);
     }, [value]);
@@ -42,7 +39,6 @@ export const DateAndTimePicker = ({
         onChange(innerValueRef.current);
         setTarget(undefined);
     }, [onChange]);
-    // console.log(innerValue, "out")
 
     return (
         <>

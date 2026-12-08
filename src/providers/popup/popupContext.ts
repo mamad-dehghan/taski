@@ -15,8 +15,6 @@ export type PopupType = {
 };
 type popupContextT = {
     hidePopup: (id: string) => boolean;
-    togglePopup: (popup: PopupType, parentID?: string) => boolean;
     showPopup: (popup: PopupType, parentID?: string) => boolean;
-    menuIsOpen: (id: string) => boolean;
 };
 export const PopupContext = createContext<popupContextT>({} as popupContextT);

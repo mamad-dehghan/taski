@@ -32,18 +32,6 @@ export const DatePicker = ({multiSelect, initial, onChange, initialDate = new Da
 
     const dayList = useMonthObject(date);
 
-    // useEffect(() => {
-    //     console.log("dayList")
-    // }, [dayList]);
-    //
-    // useEffect(() => {
-    //     console.log("date")
-    // }, [date]);
-
-    // useEffect(() => {
-    //     console.log("dayList")
-    // }, [dayList]);
-
     const badges = useBadge(dayList);
 
     const {rangeMode, selectedRange, listener, calculateRangeOfItem} = useRange({
@@ -53,16 +41,11 @@ export const DatePicker = ({multiSelect, initial, onChange, initialDate = new Da
     });
 
     const monthDet = useMonthDet();
-    // console.log(date, dayjsLocal(dayjs(date)))
 
     const monthDetails = useMemo(
         () => monthDet.map((i) => ({value: i.get("M"), label: i.format("MMM")})),
         [monthDet]
     );
-
-    // console.log(monthDetails)
-    // console.log(dayList)
-    // console.log(dayjsLocal(dayjs(today)).toDate().toLocaleDateString(),"today")
 
     return (
         <div className="date-picker">
@@ -138,14 +121,12 @@ export const DatePicker = ({multiSelect, initial, onChange, initialDate = new Da
             </div>
             <div className={classNames("date-picker--day-container", rangeMode && "range-mode")}>
                 {dayList.map((item, index) => {
-                    // console.log(item.toLocaleDateString())
                     if (item.get("M") === date?.get("M")) {
                         return (
                             <DayInDatePicker
                                 date={item}
                                 draggable={"false"}
                                 key={item.format("D-M")}
-                                // day={item.getDate()}
                                 selected={
                                     item.toDate().toLocaleDateString() ===
                                         selectedRange?.start?.toLocaleDateString() ||
@@ -182,7 +163,6 @@ export const DatePicker = ({multiSelect, initial, onChange, initialDate = new Da
                                 date={item}
                                 key={item.format("D-M")}
                                 badge={badges[index]}
-                                // day={item.getDate()}
                                 disabled
                                 selected={false}
                                 isToday={
@@ -199,17 +179,11 @@ export const DatePicker = ({multiSelect, initial, onChange, initialDate = new Da
 };
 
 type dayProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-    // day: number,
-    // month?: number,
-    // year?: number,
     date: Dayjs;
     badge?: boolean;
     selected: boolean;
-    // disabled?: boolean,
     isToday: boolean;
     range?: "in" | "start" | "end";
-    // onClick?: () => void
-    //TODO: add range
 };
 
 const DayInDatePicker = ({
@@ -267,7 +241,6 @@ const useRange = ({onChange, multiSelect, initial}: rangeProps) => {
     }, []);
 
     useEffect(() => {
-        // console.log(selectedRange)
         if (touching && onChange && selectedRange) {
             onChange(selectedRange);
         }

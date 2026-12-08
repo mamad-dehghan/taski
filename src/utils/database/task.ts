@@ -141,22 +141,6 @@ export const readAllTaskFromDatabase = async (database: TaskiDB = db): Promise<T
     return database.tasks.toArray() as unknown as Promise<TaskRow[]>;
 };
 
-export const readDayTasksFromDatabase = async (
-    day: Date,
-    database: TaskiDB = db
-): Promise<TaskRow[]> => {
-    const start = dayjs(day).startOf("day").toDate();
-    const end = dayjs(day).startOf("day").add(1, "day").toDate();
-    return readTasksInRange(start, end, database);
-};
-
-export const readDayTasksCountFromDatabase = async (
-    day: Date,
-    database: TaskiDB = db
-): Promise<number> => {
-    return (await readDayTasksFromDatabase(day, database)).length;
-};
-
 const getConflictTask = async (
     task: Pick<TaskModel, "startTime" | "endTime" | "categoryId" | "isAllDay">,
     excludeId: number | undefined,
