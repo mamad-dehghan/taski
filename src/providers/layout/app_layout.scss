@@ -44,20 +44,6 @@
         margin-inline: 2px;
       }
     }
-
-    .right-section {
-      .header-searchbar--wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        .header-searchbar--input {
-          display: none;
-          &:is(.open) {
-            display: flex;
-          }
-        }
-      }
-    }
   }
 
   .app-sidebar {
@@ -149,13 +135,6 @@
 @media (min-width: 600px) and (max-width: 1023.98px) {
   .app-layout .app-sidebar .app-side-menu {
     width: 64px;
-  }
-}
-
-@media (max-width: 1023.98px) {
-  .app-layout .app-header .right-section .header-searchbar--wrapper .header-searchbar--input,
-  .app-layout .app-header .right-section .header-searchbar--wrapper .header-searchbar--input:is(.open) {
-    display: none;
   }
 }
 

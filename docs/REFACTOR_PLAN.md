@@ -50,7 +50,6 @@ this.version(1).stores({
 - The app content area (`.app`) is the scroll container; grid headers are sticky. Hour rows are `minmax(40px, 1fr)` and month rows `minmax(6rem, 1fr)` so rows stretch on tall screens. Do not add inner grid scroll containers: header and column widths then drift.
 - Breakpoints: phone `< 600px`, tablet `600–1023px`, desktop `≥ 1024px`. Panels are inline / kitty `Drawer` / kitty `BottomSheet`; phones use the bottom nav and its add button, desktop/tablet use the `FAB`.
 - PWA: `100dvh`, safe-area insets, 44px targets, aria labels instead of hover-only tooltips.
-- Search below 1024px uses the anchored popup; the results UI is still missing.
 
 ### kitty
 
@@ -82,7 +81,6 @@ this.version(1).stores({
 
 - kitty is pinned to a `main` commit (726b301); bumping needs a kitty push + reinstall. A clean git install needs network; use the tarball fallback for offline installs.
 - The anchored popup is app-owned but uses kitty `AppLayer` and portals into `#theme-provider`; keep that behavior when touching overlays.
-- Phone/tablet search still uses the anchored popup (header input hidden under 1024px); the `SearchInput` sheet is still open.
 - `weekStartsOn` is not in the preferences store; it needs custom week-start math before the toggle is useful.
 - `TaskiDB` is a fresh v1 database; the old `TodoDB` stays orphaned until deleted manually.
 - There is no profile/login until P4b.

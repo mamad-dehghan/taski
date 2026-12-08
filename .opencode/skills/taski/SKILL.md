@@ -130,7 +130,7 @@ bun test           # Bun test runner, tests/ directory
 - `MonthGrid`/`MonthCell`: CSS grid; at most two task titles + one `+N`; no `reduceRight`, `Wrap`, or per-task "and N other" strings.
 - `TimeGrid`/`DayColumn`/`TaskBlock`: positions via `--start`/`--duration` over a 24h day; all-day tasks stay in the header.
 - One `useCategoriesById` live query per grid; reuse `TaskTooltip`, do not add per-task category queries.
-- ScheduleView, DatePicker badges, CalendarPanel and SearchBar already use one range query + in-memory grouping.
+- ScheduleView, DatePicker badges and CalendarPanel already use one range query + in-memory grouping.
 
 ## Reserved
 
