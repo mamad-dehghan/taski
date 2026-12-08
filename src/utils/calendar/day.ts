@@ -1,5 +1,5 @@
 import {ORDER_MARGIN} from "./calendar";
-import {useContext, useEffect, useState} from "react";
+import {useContext, useMemo} from "react";
 import dayjs, {Dayjs} from "dayjs";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 
@@ -75,9 +75,5 @@ export const createDayObject = (date: Date) => {
 };
 export const useDayObject = (date: Dayjs) => {
     const {dayjsLocal} = useContext(CalendarContext);
-    const [list, setList] = useState<Dayjs[]>([dayjsLocal(dayjs(date))]);
-    useEffect(() => {
-        setList([dayjsLocal(dayjs(date))]);
-    }, [date]);
-    return list;
+    return useMemo(() => [dayjsLocal(dayjs(date))], [date, dayjsLocal]);
 };

@@ -1,5 +1,5 @@
 import dayjs, {Dayjs} from "dayjs";
-import {useContext, useEffect, useState} from "react";
+import {useContext, useMemo} from "react";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 
 enum Month {
@@ -197,12 +197,7 @@ const getCurrentMonthLength = (date: Date) => monthDetails[date.getMonth()].leng
 // }
 export const useMonthObject = (date: Dayjs) => {
     const {dayjsLocal} = useContext(CalendarContext);
-    const [list, setList] = useState<Dayjs[]>(calcMonthObject(date, dayjsLocal));
-    useEffect(() => {
-        setList(calcMonthObject(date, dayjsLocal));
-    }, [date]);
-
-    return list;
+    return useMemo(() => calcMonthObject(date, dayjsLocal), [date, dayjsLocal]);
 };
 export const getMonthCellTasks = <T>(tasks: T[], limit = 2): {visible: T[]; more: number} => ({
     visible: tasks.slice(0, limit),

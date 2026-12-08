@@ -1,15 +1,10 @@
-import {useContext, useEffect, useState} from "react";
+import {useContext, useMemo} from "react";
 import {CalendarContext} from "../../providers/calendarContext/calendarContext";
 import dayjs, {Dayjs} from "dayjs";
 
 export const useWeekObject = (date: Dayjs) => {
     const {dayjsLocal} = useContext(CalendarContext);
-    const [list, setList] = useState<Dayjs[]>(calcWeekObject(date, dayjsLocal));
-    useEffect(() => {
-        setList(calcWeekObject(date, dayjsLocal));
-    }, [date]);
-
-    return list;
+    return useMemo(() => calcWeekObject(date, dayjsLocal), [date, dayjsLocal]);
 };
 export const calcWeekObject = (
     date: Dayjs,
