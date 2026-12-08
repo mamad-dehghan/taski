@@ -21,16 +21,10 @@
     // pointer-events: auto;
     //}
   }
-
-  .menu-simulator {
-    display: inline-block;
-    visibility: hidden;
-    z-index: -1;
-  }
 }
 
 @keyframes popup-transform {
-  0%{
+  0% {
     scale: 0.1;
     //clip-path: polygon(50% 50%,50% 50%,50% 50%,50% 50%);
     //clip-path: polygon(
