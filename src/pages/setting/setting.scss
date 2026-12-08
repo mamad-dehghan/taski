@@ -23,9 +23,13 @@
         padding-inline: 10%;
       }
     }
+
+    .data-section--actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
   }
-
-
 }
 
 .tags-input {

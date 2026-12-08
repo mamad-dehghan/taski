@@ -69,13 +69,13 @@ this.version(1).stores({
 
 ## Feature roadmap
 
-| Priority                   | Features                                                                                                                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| P1 — data safety & core UX | JSON export/import (versioned), undo delete via toast action, recurring tasks (`daily/weekly/monthly` + interval/until), category CRUD with reassignment, render search results and navigate to the task/day |
-| P2 — reminders & PWA       | per-task reminders + foreground Notification API, install/update prompts, offline fallback page, quick-add FAB                                                                                               |
-| P3 — calendar polish       | drag/drop + resize, current-time indicator and overlap columns, fa/en i18n + RTL, Jalali/Gregorian toggle, keyboard shortcuts/a11y audit                                                                     |
-| P4a — events & export      | separate `EventModel`, ICS import/export                                                                                                                                                                     |
-| P4b — sync/account         | stable UUIDs, `account` table (uid, name, email, avatar, timestamps), backend, auth. Normalize the reserved event/reminder/user models first                                                                 |
+| Priority                   | Features                                                                                                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1 — data safety & core UX | undo delete via toast action, recurring tasks (`daily/weekly/monthly` + interval/until), category CRUD with reassignment, render search results and navigate to the task/day |
+| P2 — reminders & PWA       | per-task reminders + foreground Notification API, install/update prompts, offline fallback page, quick-add FAB                                                               |
+| P3 — calendar polish       | drag/drop + resize, current-time indicator and overlap columns, fa/en i18n + RTL, Jalali/Gregorian toggle, keyboard shortcuts/a11y audit                                     |
+| P4a — events & export      | separate `EventModel`, ICS import/export                                                                                                                                     |
+| P4b — sync/account         | stable UUIDs, `account` table (uid, name, email, avatar, timestamps), backend, auth. Normalize the reserved event/reminder/user models first                                 |
 
 ## Risks / open items
 

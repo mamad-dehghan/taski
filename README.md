@@ -9,8 +9,9 @@ An offline-first **todo / calendar** app. Everything — categories and tasks �
 - **Calendar views:** day, week, month and a monthly agenda (schedule) view.
 - **Persian calendar:** Jalali calendar via `jalaliday`; URLs keep Gregorian `YYYY-MM-DD` dates.
 - **Task management:** add, edit and show task dialogs, categories, start/end date-time, all-day tasks and tags.
+- **Data backup:** versioned JSON export/import of all categories and tasks from settings.
 - **Date picker:** single-day and range select, Persian or Gregorian calendar, controlled or uncontrolled.
-- **Settings:** appearance preferences.
+- **Settings:** appearance and data preferences.
 - **Theming:** light/dark mode plus customizable hues.
 - **Offline & installable:** PWA built with `vite-plugin-pwa`, auto-updating service worker, static-host friendly.
 - **Accessibility-minded UI:** focus handling in overlays, keyboard support and ARIA attributes.
@@ -57,7 +58,7 @@ bun test
 | Route                            | Description                                                                                         |
 | -------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/dashboard/calendar/:mode/:day` | Main calendar. `mode` is `day`, `week`, `month` or `schedule`; `day` is **Gregorian** `YYYY-MM-DD`. |
-| `/dashboard/setting`             | Appearance settings.                                                                                |
+| `/dashboard/setting`             | Appearance and data settings.                                                                       |
 | `*`                              | Redirects to today's day view.                                                                      |
 
 ## Data & storage
@@ -65,6 +66,7 @@ bun test
 - A single IndexedDB database, **`TaskiDB`**, is defined in `src/utils/database/database.ts` with two tables: `tasks` and `category` (schema version 1).
 - Tasks are indexed by `startTime`, `endTime` and `categoryId`. Calendar views run one range query, include multi-day tasks on every overlapping day, and group results in memory.
 - Category titles are unique (checked in a transaction).
+- Settings → Data exports every category and task to a versioned JSON file and imports a backup by atomically replacing the current `TaskiDB` contents; invalid or corrupt files are rejected before anything is cleared.
 - On first run the database is seeded with sample categories and tasks. To reset, delete `TaskiDB` in DevTools → Application → IndexedDB.
 - The previous `TodoDB` database is not migrated; delete it once in DevTools after upgrading. There is no local profile/login until sync/account exists.
 - Task times are persisted as epoch milliseconds; conversions to/from the `Date`-based app model happen in `src/utils/database/task.ts`.
