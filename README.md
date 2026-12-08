@@ -65,6 +65,7 @@ bun test
 
 - A single IndexedDB database, **`TaskiDB`**, is defined in `src/utils/database/database.ts` with two tables: `tasks` and `category` (schema version 1).
 - Tasks are indexed by `startTime`, `endTime` and `categoryId`. Calendar views run one range query, include multi-day tasks on every overlapping day, and group results in memory.
+- Range reads are bounded to one year before the visible range; timed tasks longer than `MAX_TASK_SPAN` (one year) are rejected on save and import.
 - Category titles are unique (checked in a transaction).
 - Settings → Data exports every category and task to a versioned JSON file and imports a backup by atomically replacing the current `TaskiDB` contents; invalid or corrupt files are rejected before anything is cleared.
 - On first run the database is seeded with sample categories and tasks. To reset, delete `TaskiDB` in DevTools → Application → IndexedDB.

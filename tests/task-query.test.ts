@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it} from "bun:test";
 import {TaskiDB} from "../src/utils/database/database";
 import {
     createTaskInDatabase,
+    MAX_TASK_SPAN,
     readTasksForDays,
     readTasksInRange,
     taskDayKey,
@@ -87,6 +88,22 @@ describe("task range queries", () => {
         const byDay = await readTasksForDays([at(10, 0), at(12, 0)], database);
 
         expect(byDay.get(taskDayKey(at(12, 0)))).toEqual([]);
+    });
+
+    it("finds a task that started just inside the maximum span", async () => {
+        const database = makeDb();
+        const rangeStart = at(10, 0);
+        const start = new Date(rangeStart.getTime() - MAX_TASK_SPAN + 60_000);
+        const end = new Date(rangeStart.getTime() + 60_000);
+        await database.tasks.add({
+            ...task({title: "long"}),
+            startTime: start.getTime(),
+            endTime: end.getTime(),
+        });
+
+        const rows = await readTasksInRange(rangeStart, at(11, 0), database);
+
+        expect(rows.map((row) => row.title)).toEqual(["long"]);
     });
 });
 
@@ -211,5 +228,19 @@ describe("task times", () => {
                 database
             )
         ).rejects.toThrow("End time must be after start time.");
+    });
+
+    it("rejects a task spanning more than one year", async () => {
+        const database = makeDb();
+
+        await expect(
+            createTaskInDatabase(
+                task({
+                    startTime: new Date(2024, 0, 1),
+                    endTime: new Date(2025, 6, 1),
+                }),
+                database
+            )
+        ).rejects.toThrow("more than one year");
     });
 });

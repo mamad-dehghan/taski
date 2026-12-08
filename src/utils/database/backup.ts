@@ -2,7 +2,7 @@ import {db, TaskiDB} from "./database";
 import {CategoryModel} from "../dataModels/category";
 import {DexieTaskModel} from "../dataModels/task";
 import {readAllCategories} from "./category";
-import {readAllTaskFromDatabase} from "./task";
+import {readAllTaskFromDatabase, MAX_TASK_SPAN} from "./task";
 
 export const BACKUP_VERSION = 1;
 
@@ -32,6 +32,7 @@ const isTask = (value: unknown): value is DexieTaskModel =>
     typeof value.endTime === "number" &&
     Number.isFinite(value.endTime) &&
     value.endTime > value.startTime &&
+    value.endTime - value.startTime <= MAX_TASK_SPAN &&
     (value.priority === "low" || value.priority === "medium" || value.priority === "high") &&
     typeof value.isDone === "boolean" &&
     typeof value.isAllDay === "boolean" &&

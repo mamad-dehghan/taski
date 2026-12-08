@@ -104,6 +104,30 @@ describe("JSON backup", () => {
         expect(await database.category.count()).toBe(1);
     });
 
+    it("rejects a task longer than the maximum span", async () => {
+        const database = makeDb();
+
+        await expect(
+            importBackup(
+                JSON.stringify({
+                    version: BACKUP_VERSION,
+                    exportedAt: "",
+                    categories: [],
+                    tasks: [
+                        {
+                            ...taskRow(1),
+                            startTime: new Date(2020, 0, 1).getTime(),
+                            endTime: new Date(2022, 0, 1).getTime(),
+                        },
+                    ],
+                }),
+                database
+            )
+        ).rejects.toThrow("Invalid tasks");
+
+        expect(await database.tasks.count()).toBe(0);
+    });
+
     it("rolls back a failed write and keeps the previous data", async () => {
         const database = makeDb();
         await createCategory({title: "keep", color: "#000000"}, database);

@@ -35,6 +35,9 @@ export const toTaskModel = (task: TaskRow): TaskModel => ({
 
 export const taskDayKey = (date: Date) => dayjs(date).format("YYYY-MM-DD");
 
+// Range reads start this far before the view; create/update/import enforce the same limit.
+export const MAX_TASK_SPAN = 366 * 24 * 60 * 60 * 1000;
+
 export const readTasksInRange = async (
     startTime: Date,
     endTime: Date,
@@ -42,7 +45,7 @@ export const readTasksInRange = async (
 ): Promise<TaskRow[]> => {
     return database.tasks
         .where("startTime")
-        .below(endTime.getTime())
+        .between(startTime.getTime() - MAX_TASK_SPAN, endTime.getTime(), true, false)
         .and((task) => task.endTime > startTime.getTime())
         .toArray() as unknown as Promise<TaskRow[]>;
 };
@@ -89,6 +92,8 @@ const normalizeTaskTimes = <T extends Pick<TaskModel, "startTime" | "endTime" | 
     }
     if (task.endTime.getTime() <= task.startTime.getTime())
         throw new Error("End time must be after start time.", {cause: "InvalidTime"});
+    if (task.endTime.getTime() - task.startTime.getTime() > MAX_TASK_SPAN)
+        throw new Error("Tasks cannot span more than one year.", {cause: "InvalidTime"});
     return task;
 };
 
