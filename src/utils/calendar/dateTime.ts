@@ -29,7 +29,11 @@ export const formatHourLabel = (hour: number): string =>
     `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
 
 export const from12Hour = (current: Date, hour: number, minute: number, pm: boolean): Date =>
-    mergeTime(current, (hour % 12) + (pm ? 12 : 0), minute);
+    mergeTime(
+        current,
+        (Math.min(12, Math.max(1, Math.trunc(hour))) % 12) + (pm ? 12 : 0),
+        Math.min(59, Math.max(0, Math.trunc(minute)))
+    );
 
 export type DayRangePosition = "in" | "start" | "end";
 

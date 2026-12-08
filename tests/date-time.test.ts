@@ -61,6 +61,24 @@ describe("date/time merging", () => {
         expect(from12Hour(current, 1, 15, true).getHours()).toBe(13);
         expect(from12Hour(current, 1, 15, false).getHours()).toBe(1);
     });
+
+    it("clamps out-of-range input instead of rolling into the next hour or day", () => {
+        const current = at(2026, 10, 27, 8, 0);
+
+        const zeroHour = from12Hour(current, 0, 0, false);
+        expect([zeroHour.getDate(), zeroHour.getHours(), zeroHour.getMinutes()]).toEqual([
+            27, 1, 0,
+        ]);
+
+        expect(from12Hour(current, 13, 0, false).getHours()).toBe(0);
+
+        const overflow = from12Hour(current, 99, 99, true);
+        expect([overflow.getDate(), overflow.getHours(), overflow.getMinutes()]).toEqual([
+            27, 12, 59,
+        ]);
+
+        expect(from12Hour(current, 1, -5, false).getMinutes()).toBe(0);
+    });
 });
 
 describe("hour labels", () => {
