@@ -2,6 +2,7 @@ import {describe, expect, it} from "bun:test";
 import {
     clampToDay,
     dayRangePercent,
+    dayRangePosition,
     formatHourLabel,
     from12Hour,
     mergeDate,
@@ -73,6 +74,37 @@ describe("hour labels", () => {
         const labels = Array.from({length: 24}, (_, hour) => formatHourLabel(hour));
 
         expect(new Set(labels).size).toBe(24);
+    });
+});
+
+describe("date range positions", () => {
+    const jan30 = new Date(2026, 0, 30);
+    const feb2 = new Date(2026, 1, 2);
+    const range = {start: jan30, end: feb2};
+
+    it("marks a range that crosses a month boundary by date, not day number", () => {
+        expect(dayRangePosition(jan30, range)).toBe("start");
+        expect(dayRangePosition(new Date(2026, 0, 31), range)).toBe("in");
+        expect(dayRangePosition(new Date(2026, 1, 1), range)).toBe("in");
+        expect(dayRangePosition(feb2, range)).toBe("end");
+        expect(dayRangePosition(new Date(2026, 0, 29), range)).toBeUndefined();
+        expect(dayRangePosition(new Date(2026, 1, 3), range)).toBeUndefined();
+        expect(dayRangePosition(new Date(2026, 0, 2), range)).toBeUndefined();
+    });
+
+    it("handles reversed drags and single-day ranges", () => {
+        const reversed = {start: feb2, end: jan30};
+
+        expect(dayRangePosition(jan30, reversed)).toBe("start");
+        expect(dayRangePosition(new Date(2026, 0, 31), reversed)).toBe("in");
+        expect(dayRangePosition(feb2, reversed)).toBe("end");
+        expect(dayRangePosition(jan30, {start: jan30, end: jan30})).toBeUndefined();
+        expect(dayRangePosition(jan30, undefined)).toBeUndefined();
+    });
+
+    it("ignores the time of day", () => {
+        expect(dayRangePosition(new Date(2026, 0, 30, 23, 59), range)).toBe("start");
+        expect(dayRangePosition(new Date(2026, 1, 2, 23, 59), range)).toBe("end");
     });
 });
 

@@ -31,6 +31,25 @@ export const formatHourLabel = (hour: number): string =>
 export const from12Hour = (current: Date, hour: number, minute: number, pm: boolean): Date =>
     mergeTime(current, (hour % 12) + (pm ? 12 : 0), minute);
 
+export type DayRangePosition = "in" | "start" | "end";
+
+export const dayRangePosition = (
+    item: Date,
+    range?: {start: Date; end: Date}
+): DayRangePosition | undefined => {
+    if (!range) return undefined;
+    const day = new Date(item).setHours(0, 0, 0, 0);
+    const start = new Date(range.start).setHours(0, 0, 0, 0);
+    const end = new Date(range.end).setHours(0, 0, 0, 0);
+    if (start === end) return undefined;
+    const min = Math.min(start, end);
+    const max = Math.max(start, end);
+    if (day === min) return "start";
+    if (day === max) return "end";
+    if (day > min && day < max) return "in";
+    return undefined;
+};
+
 export type DayRange = {
     start: number;
     end: number;
