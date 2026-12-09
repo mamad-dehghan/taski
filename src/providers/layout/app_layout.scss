@@ -147,13 +147,17 @@
     .app-header {
       margin: 4px;
       padding-inline: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
 
       .header-logo {
         display: block;
+        justify-self: start;
       }
 
       .left-section {
         gap: 0.25rem;
+        justify-self: center;
       }
 
       .header-mode-select {
