@@ -9,19 +9,13 @@ Offline-first todo/calendar PWA. All user data lives in browser IndexedDB; there
 
 Read first:
 
-- `README.md` — product overview, commands, images.
-- `docs/REFACTOR_PLAN.md` — authoritative migration plan and decisions.
-- `AGENTS.md` — current-state rules.
+- `README.md` — product overview, routes, data/storage behavior, images.
+- `AGENTS.md` — current-state rules, commands, deployment.
+- `docs/ROADMAP.md` — feature roadmap and open risks.
 
-## Migration status
+## Status
 
-Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3 and Phase 4 are complete: React 19, Vite 6, TypeScript 7, kitty **main @ 726b301** (`git+…#726b301`), storage hardening, clean `TaskiDB`, the kitty UI swap, wouter routing, zustand stores, the responsive AppShell and the month/time grid split.
-
-Remaining phases:
-
-- Phase 5 cleanup. Sync/account is P4b. `weekStartsOn` is deferred until custom week-start math is needed.
-
-Do not half-migrate: if a change touches a target area, either finish that slice or follow the plan phase.
+The React 19 / Vite 6 / TypeScript 7 / kitty migration is complete (kitty **main @ 726b301**). Sync/account is P4b. `weekStartsOn` is deferred until custom week-start math is needed.
 
 ## Commands
 
@@ -109,6 +103,7 @@ bun test           # Bun test runner, tests/ directory
 - `AppLayout` takes `children`; there is no `<Outlet>`.
 - `useCalendarRoute()` reads `:mode/:day`; invalid params redirect to today.
 - URL params are the source of truth for the selected day/mode.
+- Deploys: `VITE_BASE_PATH` (GitHub Pages uses `/taski/`, Vercel `/`); `AppRouter` passes the base to wouter `<Router base>`. Import every asset from JS/HTML with `%BASE_URL%`, never hardcode a root-relative `/asset` path.
 - zustand only for:
   - `usePreferencesStore` (persisted): theme hues, calendar system. `weekStartsOn` is deferred.
   - `useTaskDialogStore`: current task + show/edit mode; one dialog host in `AppLayout`.
@@ -142,4 +137,4 @@ bun test           # Bun test runner, tests/ directory
 - `bun run typecheck` is 0.
 - `bun test` covers storage/date changes.
 - Manual matrix: 4 views × Jalali/Gregorian × light/dark × add/edit/delete/all-day/multi-day × phone/tablet/desktop.
-- Update README/AGENTS/plan when behavior or public structure changes.
+- Update README/AGENTS/roadmap when behavior or public structure changes.

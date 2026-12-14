@@ -2,18 +2,7 @@
 
 Taski is an offline-first todo/calendar SPA with **all user data in browser IndexedDB via Dexie**. There is no backend, account or sync yet; the app is implicitly single-user.
 
-> **Migration in progress.** Phases 0, 1, 1.5, 2, 3 and 4 are complete: React 19/Vite 6/TypeScript 7, kitty **main @ 726b301** (`git+https://github.com/mamad-dehghan/kitty.git#726b301`), storage hardening, a clean `TaskiDB` schema, the kitty UI swap, wouter routing, zustand stores, the responsive shell and the month/time grid split. Next is Phase 5 cleanup. Read `docs/REFACTOR_PLAN.md` before touching routes, theme or UI components, and read `.opencode/skills/taski/SKILL.md` for the working rules.
-
-## Refactor status
-
-- **Phase 0 — done:** React 19, Vite 6, TypeScript 7, `vite-plugin-pwa` 0.21, React dedupe, kitty v0.2.0 pinned, `typecheck`/`test` scripts.
-- **Phase 1 — done:** range queries + day grouping, per-category conflicts, theme hues in `localStorage`, `versionchange`/`blocked`/`persist()` guards, storage tests.
-- **Phase 1.5 — done:** clean `TaskiDB` v1, dropped the unused `profile` table/login/profile settings, removed the legacy theme migration.
-- **Phase 2 — done:** kitty providers and controls, kitty SCSS, theme persistence, AppLayer popup, old UI removed, `/app` demo removed.
-- **Phase 3 — done:** wouter routing (flat `AppLayout` + `Switch`), zustand preferences/task-dialog/UI stores, and the 3-tier AppShell (rail + inline panel, tablet `Drawer`, phone bottom nav + `BottomSheet`). `weekStartsOn` is deferred until custom week-start math is needed.
-- **Phase 4 — done:** `MonthGrid`/`MonthCell` (two titles + `+N`, phone count badge) and `TimeGrid`/`DayColumn`/`TaskBlock` (`--start`/`--duration`, 24h), one `useCategoriesById` map, shared `TaskTooltip`; `ACell`/`acell.scss` removed.
-- **Next — Phase 5:** all-day normalization, invalid URL dates, dead-code/console cleanup, QA matrix.
-- **Feature roadmap:** P1 data safety (export/import, undo, recurring, category CRUD, search), P2 reminders/PWA, P3 calendar polish/i18n, P4a events/ICS, P4b sync/account. Details in `docs/REFACTOR_PLAN.md`.
+Read `.opencode/skills/taski/SKILL.md` for the working rules and `docs/ROADMAP.md` for the feature roadmap. The React 19 / Vite 6 / TypeScript 7 / kitty migration is complete.
 
 Locked decisions: harden IndexedDB broadly; conflicts are per category; theme hues in `localStorage` and dark mode in the kitty cookie; kitty is a pinned `git+https` snapshot; keep the custom rail/logo but make it responsive; wouter owns URL state; zustand only for UI/preferences; replace every component kitty already exports.
 
@@ -35,7 +24,7 @@ Run from `packages/taski` unless noted.
 
 - `src/main.tsx`: registers `jalaliday`, then mounts kitty `ThemeProvider` → `ThemePersistence` → `TooltipProvider` → `ToastProvider` → `PopupProvider` → `ErrorBoundary` → `AppRouter`. `ThemePersistence` saves hues to the preferences store.
 - Real app: `/dashboard/calendar/:mode/:day`, where `mode` is `day | week | month | schedule` and `day` is **Gregorian** `YYYY-MM-DD`. Also `/dashboard/setting`. There is no `/login`.
-- `AppRouter` is a flat `<AppLayout><Switch>…</Switch></AppLayout>` (no outer `Switch`/`Route`); `AppLayout` places `CalendarProvider` once below the routes. Anything else redirects to today's day view. The `/app` demo was removed.
+- `AppRouter` wraps `<AppLayout><Switch>…</Switch></AppLayout>` (no outer `Switch`/`Route`) in wouter `<Router base={import.meta.env.BASE_URL without trailing slash}>` for sub-path deploys; `AppLayout` places `CalendarProvider` once below the routes. Anything else redirects to today's day view. The `/app` demo was removed.
 - `CalendarProvider` reads the route through `useCalendarRoute()` (`useRoute("/dashboard/calendar/:mode/:day")`), validates mode/day and redirects invalid URLs to today.
 - Calendar flow: `pages/calendar/Calendar.tsx` → `components/monthGrid/MonthGrid.tsx`, `components/timeGrid/TimeGrid.tsx`, and `components/schedule/ScheduleView.tsx` for the monthly agenda. Tasks are read once per visible range and grouped by `taskDayKey`; category colors come from one `useCategoriesById` live query.
 - Task dialogs share the single `components/dialogs/TaskDialogHost.tsx` mounted in `AppLayout`, driven by `useTaskDialogStore`; task writes go through `utils/database/task.ts`; dialogs use kitty `Modal`.
@@ -89,10 +78,18 @@ Run from `packages/taski` unless noted.
 - Routing/state: wouter owns URLs (selected day/mode stays in the URL); zustand only for preferences, the task dialog and the active side panel. Don't put Dexie data in zustand.
 - Shell: keep the custom rail + taski logo on desktop/tablet; phone uses a bottom nav and overlay panels. Breakpoints are app-owned: phone `<600px`, tablet `600–1023px`, desktop `≥1024px`. Panels must not squeeze the calendar column on tablet/phone.
 - `dev-dist/` is generated PWA dev output and is ignored. Don't hand-edit it or commit it. `dist/` is also ignored.
-- Deployment is static Vercel output; `vercel.json` rewrites every path to `/` for SPA routing, and the PWA `start_url` is `/dashboard`.
+
+## Deployment
+
+The app builds to static output in `dist/`. The base path defaults to `/`; `VITE_BASE_PATH=/taski/` deploys under a sub-path. Vite (`base`), wouter (`Router base`), the HTML asset links (`%BASE_URL%`) and the PWA manifest (`scope`, `start_url`) all follow that base. Build assets imported from JS, never hardcoded `/asset` `src` attributes, so sub-path deploys don't 404.
+
+- **Vercel:** <https://taski-sigma.vercel.app> — build `bun run build`, output `dist/`, no env vars. `vercel.json` rewrites every path to `/` so SPA deep links resolve.
+- **GitHub Pages:** <https://mamad-dehghan.github.io/taski/> — `.github/workflows/deploy.yml` builds with `VITE_BASE_PATH=/taski/`, copies `dist/index.html` to `dist/404.html` (SPA fallback for deep links before the service worker installs) and deploys on pushes to `master`. Pages must be set to deploy from GitHub Actions.
+- **PWA:** `generateSW` precaches the app shell and registers a `NavigationRoute` fallback to `index.html`, so deep links work offline on both hosts. No IndexedDB config is host-specific; storage is per origin, so the two demos keep separate data.
+- Test a sub-path build locally with `MSYS_NO_PATHCONV=1 VITE_BASE_PATH=/taski/ bun run build && bun run preview` on Windows, otherwise Git Bash rewrites `/taski/` into a Windows path.
 
 ## Documentation
 
-- `README.md` — product overview, commands, dependency workflow.
-- `docs/REFACTOR_PLAN.md` — authoritative decisions, current invariants, Phase 5 and roadmap.
+- `README.md` — product overview, routes, data/storage behavior, images.
+- `docs/ROADMAP.md` — feature roadmap and open risks.
 - `.opencode/skills/taski/SKILL.md` — working rules and source map for agents.

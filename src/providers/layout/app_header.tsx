@@ -5,6 +5,7 @@ import {CalendarContext} from "../calendarContext/calendarContext";
 import {useLocation} from "wouter";
 import dayjs from "dayjs";
 import {toRouteDate} from "../../utils/calendar/calendar";
+import TaskiLogo from "/logo.svg";
 
 type props = {};
 
@@ -26,7 +27,7 @@ export const AppHeader = ({}: props) => {
 
     return (
         <div className="app-header">
-            <img alt="" src="/logo.svg" className="header-logo" />
+            <img alt="" src={TaskiLogo} className="header-logo" />
             <div className="left-section">
                 {mode && day ? (
                     <GroupButton size={sizeOptions.small}>
